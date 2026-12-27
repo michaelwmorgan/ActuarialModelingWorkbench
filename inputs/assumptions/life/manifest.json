@@ -1,0 +1,157 @@
+{
+  "_note": "Life insurance assumption set. Mortality is the SOA's published tables (inputs/tables/soa), select and ultimate, age nearest birthday, by gender (Male / Female) and smoker_status (nonsmoker / smoker / composite). Statutory valuation and nonforfeiture mortality is chosen by year of issue: the 2001 CSO (VM-M 1.G) for issues through 2019 and the 2017 CSO (VM-M 1.H) from 2020, when it became mandatory (VM-20 3.C.1.b, VM-02 4.A.2); the 2015 VBT (unismoke for composite) is the best estimate. Policies issued from 2020 are valued under VM-20 (its net premium reserve) unless life_pbr_exempt is set. interest_by_issue_year.csv holds the maximum valuation and nonforfeiture interest rates for ordinary life by year of issue and guarantee duration, as the New York DFS publishes them (Maximum Valuation Interest Rates, Table A, Ordinary Life Insurance); check them against your state's. policy_expense: $65 a policy a year is the maintenance factor of the SOA's 2026 Generally Recognized Expense Table (independent agents); the 2.5% inflation and the 2% of premium for premium taxes are ILLUSTRATIVE, and the block's own renewal commissions belong in share_of_premium too. The flat interest rates below are fallbacks; the lapse rates are ILLUSTRATIVE.",
+  "frequency": "annual",
+  "interest": {
+    "statutory": 0.035,
+    "best_estimate": 0.045
+  },
+  "interest_by_issue_year": {
+    "statutory": "interest_by_issue_year.csv"
+  },
+  "valuation_method": {
+    "statutory": "commissioners_reserve_valuation_method"
+  },
+  "vm20_from_issue_year": {
+    "statutory": 2020
+  },
+  "policy_expense": {
+    "best_estimate": {"per_policy": 65.0, "inflation": 0.025, "share_of_premium": 0.02}
+  },
+  "tables": {
+    "statutory": {
+      "mortality": {
+        "soa": "by_issue_year",
+        "name": "CSO by year of issue",
+        "tables": [
+          {
+            "last_issue_year": 2019,
+            "table": {
+              "soa": "select_ultimate",
+              "by": [
+                "gender",
+                "smoker_status"
+              ],
+              "tables": [
+                {
+                  "gender": "Male",
+                  "smoker_status": "nonsmoker",
+                  "id": 1137
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "nonsmoker",
+                  "id": 1140
+                },
+                {
+                  "gender": "Male",
+                  "smoker_status": "smoker",
+                  "id": 1138
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "smoker",
+                  "id": 1141
+                },
+                {
+                  "gender": "Male",
+                  "smoker_status": "composite",
+                  "id": 1136
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "composite",
+                  "id": 1139
+                }
+              ]
+            }
+          },
+          {
+            "first_issue_year": 2020,
+            "table": {
+              "soa": "select_ultimate",
+              "by": [
+                "gender",
+                "smoker_status"
+              ],
+              "tables": [
+                {
+                  "gender": "Male",
+                  "smoker_status": "nonsmoker",
+                  "id": 3291
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "nonsmoker",
+                  "id": 3292
+                },
+                {
+                  "gender": "Male",
+                  "smoker_status": "smoker",
+                  "id": 3293
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "smoker",
+                  "id": 3294
+                },
+                {
+                  "gender": "Male",
+                  "smoker_status": "composite",
+                  "id": 3287
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "composite",
+                  "id": 3288
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lapse": "lapse.csv"
+    },
+    "best_estimate": {
+      "mortality": {
+        "soa": "select_ultimate",
+        "by": [
+          "gender",
+          "smoker_status"
+        ],
+        "tables": [
+          {
+            "gender": "Male",
+            "smoker_status": "nonsmoker",
+            "id": 3265
+          },
+          {
+            "gender": "Female",
+            "smoker_status": "nonsmoker",
+            "id": 3266
+          },
+          {
+            "gender": "Male",
+            "smoker_status": "smoker",
+            "id": 3267
+          },
+          {
+            "gender": "Female",
+            "smoker_status": "smoker",
+            "id": 3268
+          },
+          {
+            "gender": "Male",
+            "smoker_status": "composite",
+            "id": 3273
+          },
+          {
+            "gender": "Female",
+            "smoker_status": "composite",
+            "id": 3274
+          }
+        ]
+      },
+      "lapse": "lapse.csv"
+    }
+  }
+}

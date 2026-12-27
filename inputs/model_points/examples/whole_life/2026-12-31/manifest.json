@@ -1,0 +1,11 @@
+{
+  "valuation_date": "2026-12-31",
+  "model_points_file": "model_points.csv",
+  "assumption_set": "life",
+  "business": "whole_life",
+  "purpose": "whole_life_demo",
+  "description": "Synthetic whole life in-force issued 2009-2026: 2001 and 2017 CSO, CRVM and VM-20, modal premiums, 20-pay and reduced paid-up policies. Illustrative premiums.",
+  "n_model_points": 1000,
+  "paid_up": 47,
+  "total_face": 231725000.0
+}

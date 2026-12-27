@@ -1,0 +1,416 @@
+{
+  "_note": "SOA mortality tables kept here unchanged, as the SOA publishes them in XTbML at mort.soa.org. amw.assumptions.soa reads them. base_year is the calendar year a table's rates are for, which a generational table projects from.",
+  "source": "https://mort.soa.org/data/t{id}.xml",
+  "terms_of_use": "https://mort.soa.org/TermsOfUse.aspx",
+  "downloaded": "2026-12-23",
+  "tables": [
+    {
+      "id": 834,
+      "file": "t834.xml",
+      "name": "1994 GAM Static – Female, ANB",
+      "content_type": "Annuitant Mortality",
+      "age_basis": "ANB",
+      "use": "Group annuity mortality: 1994 GAM Static, the base of the 1994 GAR (VM-M 1.L)",
+      "base_year": 1994
+    },
+    {
+      "id": 835,
+      "file": "t835.xml",
+      "name": "1994 GAM Static – Male, ANB",
+      "content_type": "Annuitant Mortality",
+      "age_basis": "ANB",
+      "use": "Group annuity mortality: 1994 GAM Static, the base of the 1994 GAR (VM-M 1.L)",
+      "base_year": 1994
+    },
+    {
+      "id": 923,
+      "file": "t923.xml",
+      "name": "1994 Mortality Improvement Projection Scale AA - Female",
+      "content_type": "Projection Scale",
+      "age_basis": null,
+      "use": "Improvement for the 1994 GAR: Projection Scale AA (VM-M 1.L)"
+    },
+    {
+      "id": 924,
+      "file": "t924.xml",
+      "name": "1994 Mortality Improvement Projection Scale AA - Male",
+      "content_type": "Projection Scale",
+      "age_basis": null,
+      "use": "Improvement for the 1994 GAR: Projection Scale AA (VM-M 1.L)"
+    },
+    {
+      "id": 1136,
+      "use": "Statutory life valuation and nonforfeiture mortality for issues before the 2017 CSO applies: 2001 CSO (VM-M 1.G; VM-20 3.C.1.a; VM-02 4.A.1)",
+      "file": "t1136.xml",
+      "name": "2001 CSO Select and Ultimate – Male Composite, ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB"
+    },
+    {
+      "id": 1137,
+      "use": "Statutory life valuation and nonforfeiture mortality for issues before the 2017 CSO applies: 2001 CSO (VM-M 1.G; VM-20 3.C.1.a; VM-02 4.A.1)",
+      "file": "t1137.xml",
+      "name": "2001 CSO Select and Ultimate - Male Nonsmoker, ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB"
+    },
+    {
+      "id": 1138,
+      "use": "Statutory life valuation and nonforfeiture mortality for issues before the 2017 CSO applies: 2001 CSO (VM-M 1.G; VM-20 3.C.1.a; VM-02 4.A.1)",
+      "file": "t1138.xml",
+      "name": "2001 CSO Select and Ultimate  - Male Smoker, ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB"
+    },
+    {
+      "id": 1139,
+      "use": "Statutory life valuation and nonforfeiture mortality for issues before the 2017 CSO applies: 2001 CSO (VM-M 1.G; VM-20 3.C.1.a; VM-02 4.A.1)",
+      "file": "t1139.xml",
+      "name": "2001 CSO Select and Ultimate - Female Composite, ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB"
+    },
+    {
+      "id": 1140,
+      "use": "Statutory life valuation and nonforfeiture mortality for issues before the 2017 CSO applies: 2001 CSO (VM-M 1.G; VM-20 3.C.1.a; VM-02 4.A.1)",
+      "file": "t1140.xml",
+      "name": "2001 CSO Select and Ultimate - Female Nonsmoker, ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB"
+    },
+    {
+      "id": 1141,
+      "use": "Statutory life valuation and nonforfeiture mortality for issues before the 2017 CSO applies: 2001 CSO (VM-M 1.G; VM-20 3.C.1.a; VM-02 4.A.1)",
+      "file": "t1141.xml",
+      "name": "2001 CSO Select and Ultimate - Female Smoker, ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB"
+    },
+    {
+      "id": 2581,
+      "file": "t2581.xml",
+      "name": "2012 IAM Basic Table – Male, ANB",
+      "content_type": "Annuitant Mortality",
+      "age_basis": "ANB",
+      "use": "Best-estimate individual annuity mortality: 2012 IAM Basic, unloaded (VM-M 2.C)",
+      "base_year": 2012
+    },
+    {
+      "id": 2582,
+      "file": "t2582.xml",
+      "name": "2012 IAM Basic Table – Female, ANB",
+      "content_type": "Annuitant Mortality",
+      "age_basis": "ANB",
+      "use": "Best-estimate individual annuity mortality: 2012 IAM Basic, unloaded (VM-M 2.C)",
+      "base_year": 2012
+    },
+    {
+      "id": 2583,
+      "file": "t2583.xml",
+      "name": "Projection Scale G2 – Male, ANB",
+      "content_type": "Projection Scale",
+      "age_basis": "ANB",
+      "use": "Improvement for the 2012 IAR and 2012 IAM: Projection Scale G2 (VM-M 1.J)"
+    },
+    {
+      "id": 2584,
+      "file": "t2584.xml",
+      "name": "Projection Scale G2 – Female, ANB",
+      "content_type": "Projection Scale",
+      "age_basis": "ANB",
+      "use": "Improvement for the 2012 IAR and 2012 IAM: Projection Scale G2 (VM-M 1.J)"
+    },
+    {
+      "id": 2585,
+      "file": "t2585.xml",
+      "name": "2012 IAM Period Table – Male, ANB",
+      "content_type": "Annuitant Mortality",
+      "age_basis": "ANB",
+      "use": "Statutory individual annuity mortality: 2012 IAM Period, the base of the 2012 IAR (VM-M 1.J)",
+      "base_year": 2012
+    },
+    {
+      "id": 2586,
+      "file": "t2586.xml",
+      "name": "2012 IAM Period Table – Female, ANB",
+      "content_type": "Annuitant Mortality",
+      "age_basis": "ANB",
+      "use": "Statutory individual annuity mortality: 2012 IAM Period, the base of the 2012 IAR (VM-M 1.J)",
+      "base_year": 2012
+    },
+    {
+      "id": 3265,
+      "file": "t3265.xml",
+      "name": "2015 VBT Smoker Distinct Male Non-Smoker ANB",
+      "content_type": "Insured Lives Mortality",
+      "age_basis": "ANB",
+      "use": "Best-estimate and prudent-estimate life mortality: 2015 VBT (VM-M 2.B)"
+    },
+    {
+      "id": 3266,
+      "file": "t3266.xml",
+      "name": "2015 VBT Smoker Distinct Female Non-Smoker ANB",
+      "content_type": "Insured Lives Mortality",
+      "age_basis": "ANB",
+      "use": "Best-estimate and prudent-estimate life mortality: 2015 VBT (VM-M 2.B)"
+    },
+    {
+      "id": 3267,
+      "file": "t3267.xml",
+      "name": "2015 VBT Smoker Distinct Male Smoker ANB",
+      "content_type": "Insured Lives Mortality",
+      "age_basis": "ANB",
+      "use": "Best-estimate and prudent-estimate life mortality: 2015 VBT (VM-M 2.B)"
+    },
+    {
+      "id": 3268,
+      "file": "t3268.xml",
+      "name": "2015 VBT Smoker Distinct Female Smoker ANB",
+      "content_type": "Insured Lives Mortality",
+      "age_basis": "ANB",
+      "use": "Best-estimate and prudent-estimate life mortality: 2015 VBT (VM-M 2.B)"
+    },
+    {
+      "id": 3273,
+      "file": "t3273.xml",
+      "name": "2015 VBT Unismoke Male ANB",
+      "content_type": "Insured Lives Mortality",
+      "age_basis": "ANB",
+      "use": "Best-estimate and prudent-estimate life mortality: 2015 VBT (VM-M 2.B)"
+    },
+    {
+      "id": 3274,
+      "file": "t3274.xml",
+      "name": "2015 VBT Unismoke Female ANB",
+      "content_type": "Insured Lives Mortality",
+      "age_basis": "ANB",
+      "use": "Best-estimate and prudent-estimate life mortality: 2015 VBT (VM-M 2.B)"
+    },
+    {
+      "id": 3287,
+      "file": "t3287.xml",
+      "name": "2017 Loaded CSO Composite Male ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB",
+      "use": "Statutory life valuation and nonforfeiture mortality: 2017 CSO (VM-M 1.H; VM-20 3.C.1; VM-02)"
+    },
+    {
+      "id": 3288,
+      "file": "t3288.xml",
+      "name": "2017 Loaded CSO Composite Female ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB",
+      "use": "Statutory life valuation and nonforfeiture mortality: 2017 CSO (VM-M 1.H; VM-20 3.C.1; VM-02)"
+    },
+    {
+      "id": 3291,
+      "file": "t3291.xml",
+      "name": "2017 Loaded CSO Smoker Distinct Nonsmoker Male ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB",
+      "use": "Statutory life valuation and nonforfeiture mortality: 2017 CSO (VM-M 1.H; VM-20 3.C.1; VM-02)"
+    },
+    {
+      "id": 3292,
+      "file": "t3292.xml",
+      "name": "2017 Loaded CSO Smoker Distinct Nonsmoker Female ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB",
+      "use": "Statutory life valuation and nonforfeiture mortality: 2017 CSO (VM-M 1.H; VM-20 3.C.1; VM-02)"
+    },
+    {
+      "id": 3293,
+      "file": "t3293.xml",
+      "name": "2017 Loaded CSO Smoker Distinct Smoker Male ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB",
+      "use": "Statutory life valuation and nonforfeiture mortality: 2017 CSO (VM-M 1.H; VM-20 3.C.1; VM-02)"
+    },
+    {
+      "id": 3294,
+      "file": "t3294.xml",
+      "name": "2017 Loaded CSO Smoker Distinct Smoker Female ANB",
+      "content_type": "CSO / CET",
+      "age_basis": "ANB",
+      "use": "Statutory life valuation and nonforfeiture mortality: 2017 CSO (VM-M 1.H; VM-20 3.C.1; VM-02)"
+    },
+    {
+      "id": 3531,
+      "file": "t3531.xml",
+      "name": "Pri-2012 Female Employee",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "use": "Best-estimate pension mortality: Pri-2012 (amount-weighted)",
+      "base_year": 2012
+    },
+    {
+      "id": 3532,
+      "file": "t3532.xml",
+      "name": "Pri-2012 Male Employee",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "use": "Best-estimate pension mortality: Pri-2012 (amount-weighted)",
+      "base_year": 2012
+    },
+    {
+      "id": 3533,
+      "file": "t3533.xml",
+      "name": "Pri-2012 Female Retiree",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "use": "Best-estimate pension mortality: Pri-2012 (amount-weighted)",
+      "base_year": 2012
+    },
+    {
+      "id": 3534,
+      "file": "t3534.xml",
+      "name": "Pri-2012 Male Retiree",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "use": "Best-estimate pension mortality: Pri-2012 (amount-weighted)",
+      "base_year": 2012
+    },
+    {
+      "id": 3535,
+      "file": "t3535.xml",
+      "name": "Pri-2012 Female Contingent Survivor",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "use": "Best-estimate pension mortality: Pri-2012 (amount-weighted)",
+      "base_year": 2012
+    },
+    {
+      "id": 3536,
+      "file": "t3536.xml",
+      "name": "Pri-2012 Male Contingent Survivor",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "use": "Best-estimate pension mortality: Pri-2012 (amount-weighted)",
+      "base_year": 2012
+    },
+    {
+      "id": 3547,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 blue collar (amount-weighted), members before they retire",
+      "file": "t3547.xml",
+      "name": "Pri-2012 Female Employee Blue Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3548,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 blue collar (amount-weighted), members before they retire",
+      "file": "t3548.xml",
+      "name": "Pri-2012 Male Employee Blue Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3549,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 blue collar (amount-weighted), members after they retire, and a joint annuitant while the member lives",
+      "file": "t3549.xml",
+      "name": "Pri-2012 Female Retiree Blue Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3550,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 blue collar (amount-weighted), members after they retire, and a joint annuitant while the member lives",
+      "file": "t3550.xml",
+      "name": "Pri-2012 Male Retiree Blue Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3551,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 blue collar (amount-weighted), a joint annuitant after the member's death, and other beneficiaries",
+      "file": "t3551.xml",
+      "name": "Pri-2012 Female Contingent Survivor Blue Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3552,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 blue collar (amount-weighted), a joint annuitant after the member's death, and other beneficiaries",
+      "file": "t3552.xml",
+      "name": "Pri-2012 Male Contingent Survivor Blue Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3553,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 white collar (amount-weighted), members before they retire",
+      "file": "t3553.xml",
+      "name": "Pri-2012 Female Employee White Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3554,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 white collar (amount-weighted), members before they retire",
+      "file": "t3554.xml",
+      "name": "Pri-2012 Male Employee White Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3555,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 white collar (amount-weighted), members after they retire, and a joint annuitant while the member lives",
+      "file": "t3555.xml",
+      "name": "Pri-2012 Female Retiree White Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3556,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 white collar (amount-weighted), members after they retire, and a joint annuitant while the member lives",
+      "file": "t3556.xml",
+      "name": "Pri-2012 Male Retiree White Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3557,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 white collar (amount-weighted), a joint annuitant after the member's death, and other beneficiaries",
+      "file": "t3557.xml",
+      "name": "Pri-2012 Female Contingent Survivor White Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3558,
+      "use": "Best-estimate pension mortality by collar: Pri-2012 white collar (amount-weighted), a joint annuitant after the member's death, and other beneficiaries",
+      "file": "t3558.xml",
+      "name": "Pri-2012 Male Contingent Survivor White Collar",
+      "content_type": "Annuitant Mortality",
+      "age_basis": null,
+      "base_year": 2012
+    },
+    {
+      "id": 3611,
+      "file": "t3611.xml",
+      "name": "Scale MP-2021 Female",
+      "content_type": "Projection Scale",
+      "age_basis": null,
+      "use": "Best-estimate pension and annuity improvement: Scale MP-2021"
+    },
+    {
+      "id": 3612,
+      "file": "t3612.xml",
+      "name": "Scale MP-2021 Male",
+      "content_type": "Projection Scale",
+      "age_basis": null,
+      "use": "Best-estimate pension and annuity improvement: Scale MP-2021"
+    }
+  ]
+}

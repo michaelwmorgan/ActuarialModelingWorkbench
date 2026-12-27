@@ -1,0 +1,125 @@
+{
+  "_note": "ILLUSTRATIVE tables for long-term care and critical illness: replace them with industry or company tables. incidence, mortality and lapse are annual rates; claim_recovery and claim_mortality are monthly rates by claim month, and add to the chance that a claim ends in the month. policy_expense is illustrative too: $75 a policy a year growing 2.5% a year, 7% of premium for renewal commissions and premium taxes, and 5% of claims paid.",
+  "frequency": "annual",
+  "interest": {
+    "statutory": 0.035,
+    "best_estimate": 0.05
+  },
+  "policy_expense": {
+    "best_estimate": {
+      "per_policy": 75.0,
+      "inflation": 0.025,
+      "share_of_premium": 0.07,
+      "share_of_claims": 0.05
+    }
+  },
+  "tables": {
+    "best_estimate": {
+      "incidence": "ltc_incidence.csv",
+      "mortality": "mortality.csv",
+      "lapse": "lapse.csv",
+      "claim_recovery": "ltc_claim_recovery.csv",
+      "claim_mortality": "ltc_claim_mortality.csv",
+      "modifiers": {
+        "incidence": [
+          {
+            "file": "incidence_select.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "incidence_bp_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "incidence_ep_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "incidence_sex_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "incidence_uw_factor.csv",
+            "value_col": "factor"
+          }
+        ],
+        "mortality": [
+          {
+            "file": "mortality_select.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "mortality_bp_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "mortality_ep_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "mortality_sex_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "mortality_uw_factor.csv",
+            "value_col": "factor"
+          }
+        ]
+      }
+    },
+    "statutory": {
+      "incidence": "ltc_incidence_stat.csv",
+      "mortality": "mortality_stat.csv",
+      "lapse": "lapse_stat.csv",
+      "claim_recovery": "ltc_claim_recovery_stat.csv",
+      "claim_mortality": "ltc_claim_mortality_stat.csv",
+      "modifiers": {
+        "incidence": [
+          {
+            "file": "incidence_select.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "incidence_bp_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "incidence_ep_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "incidence_sex_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "incidence_uw_factor.csv",
+            "value_col": "factor"
+          }
+        ],
+        "mortality": [
+          {
+            "file": "mortality_select.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "mortality_bp_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "mortality_ep_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "mortality_sex_factor.csv",
+            "value_col": "factor"
+          },
+          {
+            "file": "mortality_uw_factor.csv",
+            "value_col": "factor"
+          }
+        ]
+      },
+      "claim_cost": "ltc_claim_cost_stat.csv"
+    }
+  }
+}

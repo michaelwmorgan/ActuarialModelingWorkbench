@@ -1,0 +1,42 @@
+{
+  "name": "bma_sba",
+  "description": "Bermuda Monetary Authority scenario-based approach: the illustrative base curve rolled forward on its forward rates, plus the eight prescribed interest-rate stresses (BMA Guidance Notes for Commercial Insurers, 2016, paras 256-258). Spreads, defaults and recoveries are the illustrative base's. Illustrative: use the company's own starting curve for a real filing.",
+  "horizon_months": 600,
+  "scenarios": [
+    "base",
+    "decrease",
+    "increase",
+    "down_up",
+    "up_down",
+    "decrease_positive_twist",
+    "decrease_negative_twist",
+    "increase_positive_twist",
+    "increase_negative_twist"
+  ],
+  "labels": {
+    "base": "BMA SBA base: today's curve rolled forward on its forward rates",
+    "decrease": "BMA SBA: Rates fall 1.5% evenly over 10 years",
+    "increase": "BMA SBA: Rates rise 1.5% evenly over 10 years",
+    "down_up": "BMA SBA: Rates fall 1.5% over 5 years, back by year 10",
+    "up_down": "BMA SBA: Rates rise 1.5% over 5 years, back by year 10",
+    "decrease_positive_twist": "BMA SBA: Decrease with positive twist (1y -1.5%, 10y -1.0%, 30y -0.5%)",
+    "decrease_negative_twist": "BMA SBA: Decrease with negative twist (1y -0.5%, 10y -1.0%, 30y -1.5%)",
+    "increase_positive_twist": "BMA SBA: Increase with positive twist (1y +0.5%, 10y +1.0%, 30y +1.5%)",
+    "increase_negative_twist": "BMA SBA: Increase with negative twist (1y +1.5%, 10y +1.0%, 30y +0.5%)"
+  },
+  "ratings": [
+    "AAA",
+    "AA",
+    "A",
+    "BBB",
+    "BB",
+    "B",
+    "CCC",
+    "AGENCY",
+    "CM1",
+    "CM2",
+    "CM3",
+    "CM4",
+    "CM5"
+  ]
+}

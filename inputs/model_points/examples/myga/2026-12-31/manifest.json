@@ -1,0 +1,11 @@
+{
+  "valuation_date": "2026-12-31",
+  "model_points_file": "model_points.csv",
+  "assumption_set": "annuity",
+  "business": "myga",
+  "purpose": "myga_demo",
+  "description": "Synthetic multi-year guaranteed annuities issued 2016-2026 with 3-, 5-, 7- and 10-year guarantees, renewing a year at a time or for the same term. Credited rates are an illustrative spread over the Treasury yields when each guarantee started.",
+  "n_model_points": 1000,
+  "tax_qualified": 551,
+  "total_single_premium": 102553000.0
+}

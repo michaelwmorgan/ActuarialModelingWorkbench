@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.xlsx binary
+# SOA mortality tables are kept byte for byte as the SOA publishes them.
+inputs/tables/soa/*.xml -text

@@ -1,0 +1,9 @@
+asset_id,asset_class,sector,rating,par,coupon_rate,maturity_months
+UST_30y,bond,government,AAA,14000000,0.046,360.0
+corp_AA_10y,bond,,AA,10000000,0.049,120.0
+corp_A_15y,bond,,A,20000000,0.054,180.0
+corp_BBB_12y,bond,,BBB,14000000,0.057,144.0
+corp_A_20y,bond,,A,18000000,0.055,240.0
+corp_A_30y,bond,,A,18000000,0.055,360.0
+private_BBB_15y,bond,private_placement,BBB,8000000,0.062,180.0
+cash,cash,,,2000000,,

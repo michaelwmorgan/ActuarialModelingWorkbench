@@ -1,0 +1,67 @@
+{
+  "_note": "Group annuity (pension risk transfer) assumption set. Statutory mortality is the 1994 GAR table that Model #821 and VM-M prescribe for group annuities: the 1994 GAM Static table projected from 1994 with Scale AA. Best estimate is Pri-2012 with Scale MP-2021, by gender, annuitant_type (employee: a member before retirement; retiree: a member in payment, and the joint annuitant while the member lives; survivor: a joint annuitant after the member's death) and collar (blue: hourly paid or union; white; all: the total dataset, where the collar is not known). Each Pri-2012 table is extended with another at the ages it lacks (extend_with): retiree and survivor tables start at 50, employee tables end at 80. All are the SOA's files (inputs/tables/soa), age nearest birthday, looked up by calendar year, so every row needs a valuation_date. mortality_experience.csv multiplies the best-estimate rates by gender and annuitant_type: set your own actual-to-expected ratios (the file ships with 1.00). Each certificate's statutory interest rate is the NAIC's VM-V rate for its purchase date, age, reference period and contract size (inputs/tables/naic), or its own valuation_interest_rate; the flat statutory rate below is not used for certificates valued on it. policy_expense is VM-22's standard projection expense for payout annuities (Section 6.C.2): $50 a certificate a year in 2015 dollars, and 0.07% a year of the present value of future payments. deferred_retirement_age: the statutory reserve on a pension not in payment takes the retirement age with the greatest present value (greatest), the normal retirement age (normal) or the expected one (expected); no published rule says which. plan_basis is what the plans convert pensions on: equivalence_interest is ILLUSTRATIVE (check your plans' documents), segment_rates are the IRS spot segment rates for November 2026 (Notice 2027-1), both with the IRS mortality table for lump sums paid in 2027 (inputs/tables/irs). Contracts issued from 2029 are valued under VM-22 (2026 for a company that adopts it early) unless annuity_pbr_exempt or vm22_exclusion_test_passed is set.",
+  "frequency": "annual",
+  "interest": {
+    "statutory": 0.05,
+    "best_estimate": 0.05
+  },
+  "valuation_method": {
+    "statutory": "commissioners_reserve_valuation_method"
+  },
+  "vm22_from_issue_year": {
+    "statutory": 2029
+  },
+  "deferred_retirement_age": {
+    "statutory": "greatest"
+  },
+  "policy_expense": {
+    "best_estimate": {"per_policy": 50.0, "base_year": 2015, "inflation": 0.025, "share_of_future_benefits": 0.0007}
+  },
+  "plan_basis": {
+    "equivalence_interest": 0.05,
+    "segment_rates": [0.0517, 0.0603, 0.0681]
+  },
+  "tables": {
+    "statutory": {
+      "mortality": {
+        "soa": "generational",
+        "by": ["gender"],
+        "base_year": 1994,
+        "tables": [
+          {"gender": "Female", "id": 834, "improvement_id": 923},
+          {"gender": "Male", "id": 835, "improvement_id": 924}
+        ]
+      }
+    },
+    "best_estimate": {
+      "mortality": {
+        "soa": "generational",
+        "by": ["gender", "annuitant_type", "collar"],
+        "base_year": 2012,
+        "tables": [
+          {"gender": "Female", "annuitant_type": "employee", "collar": "all", "id": 3531, "extend_with": [3533], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "retiree", "collar": "all", "id": 3533, "extend_with": [3531], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "survivor", "collar": "all", "id": 3535, "extend_with": [3531], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "employee", "collar": "blue", "id": 3547, "extend_with": [3549], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "retiree", "collar": "blue", "id": 3549, "extend_with": [3547], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "survivor", "collar": "blue", "id": 3551, "extend_with": [3547], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "employee", "collar": "white", "id": 3553, "extend_with": [3555], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "retiree", "collar": "white", "id": 3555, "extend_with": [3553], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "survivor", "collar": "white", "id": 3557, "extend_with": [3553], "improvement_id": 3611},
+          {"gender": "Male", "annuitant_type": "employee", "collar": "all", "id": 3532, "extend_with": [3534], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "retiree", "collar": "all", "id": 3534, "extend_with": [3532], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "survivor", "collar": "all", "id": 3536, "extend_with": [3532], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "employee", "collar": "blue", "id": 3548, "extend_with": [3550], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "retiree", "collar": "blue", "id": 3550, "extend_with": [3548], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "survivor", "collar": "blue", "id": 3552, "extend_with": [3548], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "employee", "collar": "white", "id": 3554, "extend_with": [3556], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "retiree", "collar": "white", "id": 3556, "extend_with": [3554], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "survivor", "collar": "white", "id": 3558, "extend_with": [3554], "improvement_id": 3612}
+        ]
+      },
+      "modifiers": {
+        "mortality": "mortality_experience.csv"
+      }
+    }
+  }
+}

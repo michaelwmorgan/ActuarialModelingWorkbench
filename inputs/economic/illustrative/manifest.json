@@ -1,0 +1,38 @@
+{
+  "name": "illustrative",
+  "description": "Illustrative deterministic economic scenarios (synthetic; not a prescribed regulatory set).",
+  "horizon_months": 600,
+  "scenarios": [
+    "base",
+    "up_200bps",
+    "down_200bps",
+    "ramp_up",
+    "ramp_down",
+    "spread_widening",
+    "adverse_credit"
+  ],
+  "labels": {
+    "base": "Base (level curve)",
+    "up_200bps": "Immediate +200bps parallel",
+    "down_200bps": "Immediate -200bps parallel",
+    "ramp_up": "Gradual +200bps over 5 years",
+    "ramp_down": "Gradual -200bps over 5 years",
+    "spread_widening": "Credit spreads double for 2 years, then revert",
+    "adverse_credit": "Default rates x3, spreads +150bps, held"
+  },
+  "ratings": [
+    "AAA",
+    "AA",
+    "A",
+    "BBB",
+    "BB",
+    "B",
+    "CCC",
+    "AGENCY",
+    "CM1",
+    "CM2",
+    "CM3",
+    "CM4",
+    "CM5"
+  ]
+}

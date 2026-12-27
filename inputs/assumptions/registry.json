@@ -1,0 +1,4 @@
+{
+  "_note": "Registry of assumption sets. Each subdirectory with a manifest.json is a set; `default` names the one used when no assumption_set is given.",
+  "default": "illustrative"
+}

@@ -1,0 +1,73 @@
+{
+  "_note": "Individual deferred annuity assumption set. Mortality is the SOA's published tables (inputs/tables/soa), generational, age nearest birthday: the 2012 IAR (2012 IAM Period with Scale G2, rounded as VM-M 1.J prescribes) for statutory valuation and the 2012 IAM Basic with Scale G2 for best estimate. Generational tables are looked up by calendar year, so model points need a `valuation_date`, and a `gender` column (Male / Female). interest_by_issue_year.csv holds the maximum valuation interest rates by year of issue, plan type and guarantee duration for annuities with cash settlement options, issue year basis, as the New York DFS publishes them (Maximum Valuation Interest Rates, Table D); check them against your state's. lapse.csv is the base surrender rate of VM-22's standard projection (Table 6.5, fixed annuities without living benefits) by policy years from the end of the surrender charges (0: the first year without one; -3 and 3: everything beyond) and guarantee_status (1: a guarantee of a year or less; 2: a longer one, still running; 3: the policy year after a longer one expires); partial_withdrawal.csv is its Tables 6.2 and 6.3 (contracts without living benefits) by attained age and tax_qualified (1 or 0). uniform_lifetime.csv is the IRS Uniform Lifetime Table (26 CFR 1.401(a)(9)-9(c)). policy_expense is VM-22's standard projection expense for deferred annuities without living benefits (Section 6.C.2): $75 a contract a year in 2015 dollars, and 0.07% a year of the account value. The flat interest rates below are fallbacks. Contracts issued from 2029 are valued under VM-22 (2026 for a company that adopts it early) unless annuity_pbr_exempt or vm22_exclusion_test_passed is set.",
+  "frequency": "annual",
+  "interest": {
+    "statutory": 0.0475,
+    "best_estimate": 0.05
+  },
+  "interest_by_issue_year": {
+    "statutory": "interest_by_issue_year.csv"
+  },
+  "valuation_method": {
+    "statutory": "commissioners_annuity_reserve_valuation_method"
+  },
+  "vm22_from_issue_year": {
+    "statutory": 2029
+  },
+  "policy_expense": {
+    "best_estimate": {"per_policy": 75.0, "base_year": 2015, "inflation": 0.025, "share_of_account_value": 0.0007}
+  },
+  "uniform_lifetime": {
+    "statutory": "uniform_lifetime.csv",
+    "best_estimate": "uniform_lifetime.csv"
+  },
+  "tables": {
+    "statutory": {
+      "mortality": {
+        "soa": "generational",
+        "by": [
+          "gender"
+        ],
+        "base_year": 2012,
+        "tables": [
+          {
+            "gender": "Male",
+            "id": 2585,
+            "improvement_id": 2583
+          },
+          {
+            "gender": "Female",
+            "id": 2586,
+            "improvement_id": 2584
+          }
+        ],
+        "round_per_thousand": 3
+      },
+      "lapse": "lapse.csv",
+      "partial_withdrawal": "partial_withdrawal.csv"
+    },
+    "best_estimate": {
+      "mortality": {
+        "soa": "generational",
+        "by": [
+          "gender"
+        ],
+        "base_year": 2012,
+        "tables": [
+          {
+            "gender": "Male",
+            "id": 2581,
+            "improvement_id": 2583
+          },
+          {
+            "gender": "Female",
+            "id": 2582,
+            "improvement_id": 2584
+          }
+        ]
+      },
+      "lapse": "lapse.csv",
+      "partial_withdrawal": "partial_withdrawal.csv"
+    }
+  }
+}

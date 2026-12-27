@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.import_linter_cache/
+.venv/
+
+# What a run writes
+output/
+
+# A company's own data and tables
+inputs/companies/private/
+inputs/assumptions/private_*/
+
+# Excel's lock files
+~$*
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/

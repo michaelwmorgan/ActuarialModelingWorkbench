@@ -1,0 +1,123 @@
+# Guide
+
+- [Install](#install) · [Run the sample company](#run-the-sample-company) · [Your own company](#your-own-company) · [What-ifs](#what-ifs)
+- [Dashboard](#dashboard) · [Excel workbooks](#excel-workbooks) · [Results in Python](#results-in-python) · [Tracing a number](#tracing-a-number)
+
+## Install
+
+From the folder with `README.md`, with Python 3.10 or later:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate                        # Windows; elsewhere: source .venv/bin/activate
+pip install -e ".[all]"
+```
+
+`pip install -e .` is enough to run a company. The extras add to it: `dashboard`, `audit` (Excel workbooks, and policy and asset files in
+Excel) and `dev` (the tests).
+
+## Run the sample company
+
+`sample` has four blocks valued at December 31, 2026: annuities, pensions, whole life and long-term care, each with assets of 105% of its
+statutory reserve.
+
+```bash
+python -m amw.runner sample --regimes us                             # US only
+python -m amw.runner sample                                          # both regimes
+python -m amw.runner sample --regimes us --what-ifs                  # and what changes if something is different
+python -m amw.runner sample --regimes us --years 30 --dividends      # and what it can pay its owner
+```
+
+The main figures are printed, and the tables go to `output/companies/sample-life-company/`, where the dashboard reads them. Bermuda takes most
+of the time, because every stress projects the policies again at every year-end: `--bermuda-years 2031` works it out at the valuation date
+and that year-end only. With `--what-ifs` it does all of that again for each change, so begin with `--regimes us`. `--help` lists every option.
+
+## Your own company
+
+1. **Copy** `inputs/companies/sample` to `inputs/companies/private/<name>`. Git ignores everything in `private/`.
+2. **Policies.** One file a block (`.csv`, `.parquet` or `.xlsx`): a row a policy, or a row for `count` policies alike. The columns are in the
+   [data dictionary](data-dictionary.md#model-point-inputs).
+3. **Assets.** One file a block, [a row a holding](data-dictionary.md#asset-inputs), with `book_value`, `market_value`, `naic_designation` and
+   `issuer` where you have them.
+4. **Assumptions.** Name a set under `inputs/assumptions/`, or copy one to `inputs/assumptions/private_<name>` and replace its tables. A set is a
+   [`manifest.json`](data-dictionary.md#manifestjson) and the CSV files it names; a table has a column for each thing the rate depends on, and
+   the rate last. `multipliers` on a block scale a whole assumption.
+5. **`company.json`.** The blocks, their opening balances, the economic scenarios and the choices of each regime. [Every
+   setting](../inputs/companies/README.md) is listed with its default. Take out `cover`, which scales the sample's assets to its reserves.
+6. **Review** what was read before running it:
+
+   ```bash
+   python -m amw.runner inputs/companies/private/<name> --review
+   ```
+
+It shows each block's policies, amounts, opening reserve and assets to tie to your own totals, and the columns nothing reads. A cell or a
+setting that cannot be right stops the run with one sentence that says where it is.
+
+## What-ifs
+
+List them in `company.json` ([how](../inputs/companies/README.md#what-ifs)) and add `--what-ifs`; without a list, nine standard ones are tried.
+A change of assumption moves cash flows, tax, best estimate and capital, and leaves statutory reserves locked in. A change of market moves
+every scenario from the valuation date on.
+
+## Dashboard
+
+```bash
+python dashboard/app.py                       # http://127.0.0.1:8050
+```
+
+| Page | Shows | Needs |
+|---|---|---|
+| Company | Statements, capital, diversification, what-ifs, checks | A run; `--what-ifs` for the what-ifs |
+| Dividends | What can be paid each year, and what the business is worth | A run with `--dividends` |
+| Projection | A block's cash flows, reserves, profit and lives, by any feature of its policies | A run |
+| Assets | What is behind a block, what it earns and loses, and how it compares with the reserve | A run |
+
+A page whose data is not there says what to run.
+
+## Excel workbooks
+
+[`workbooks/`](../workbooks/README.md) has one of each kind for the sample company. To write them yourself:
+
+```bash
+python -m amw.audit sample                                           # every workbook but dividends, in both regimes
+python -m amw.audit sample --only whole_life annuity pension         # the reserves of these products
+python -m amw.audit sample --only dividends --regimes us
+```
+
+They go to `output/companies/<company>/excel/`. With Excel installed, the command has it work each file out and says whether it ties to the
+engine. Running it again writes the files again, so save one you have changed under another name.
+
+**How to read one.** It opens on `Read me`, `Input map` (where each input is set, and the line of the engine that reads it), `Formula list` and
+`Engine steps`. Then come the results, the inputs (blue on yellow: change any of them), the calculation (black, all formulas) and `Check`,
+which puts the workbook's results beside the engine's. After you change an input, `Check` shows what the change does.
+
+A formula does one step, and stays the same down its column or along its row, so reading one cell is reading them all. The engine and the
+workbooks share inputs and no calculation: agreement means two separate workings came to the same figure.
+
+## Results in Python
+
+```python
+from amw.runner import COMPANY, WhatIf, diversification, financial_statements, read_company, run_company, run_what_ifs
+
+if __name__ == "__main__":                                           # needed on Windows with more than one worker
+    result = run_company(read_company("sample"), regimes=("us",), workers=-1)
+    us = result["us"]
+    us.capital[COMPANY].frame                                        # risk-based capital, a row for each scenario and year-end
+    us.alm["annuities"].frame                                        # a block's months: assets, reserve, surplus, earnings, tax
+    financial_statements(result, "us").table("balance sheet", "level", 1e6)
+    diversification(result, "us").at("pairs", "level", 2026)
+
+    tried = run_what_ifs(result, [WhatIf("pensioners live longer", {"mortality": 0.9}, blocks=["pensions"])], workers=-1)
+    tried.changes("us", "level", 2031, unit=1e6)
+```
+
+## Tracing a number
+
+| You have | Go to |
+|---|---|
+| A column or a statement line | The [data dictionary](data-dictionary.md): what it is, and the step that makes it |
+| A step | The [formula map](formula-map.md): its formula, inputs, code and test |
+| A line of code | The comment above it, `# FORMULA-MAP: Step …`; the top of its file says what comes before and after it |
+| A result to check by hand | Its [workbook](#excel-workbooks), or `amw.explain_projection_report` for one long-term care policy month by month |
+
+`amw.runner.reconcile(result)` checks every statement against figures worked out another way, and each run prints how many of the checks hold.

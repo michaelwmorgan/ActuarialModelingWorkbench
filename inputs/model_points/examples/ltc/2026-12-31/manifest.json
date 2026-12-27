@@ -1,0 +1,14 @@
+{
+  "valuation_date": "2026-12-31",
+  "model_points_file": "model_points.csv",
+  "assumption_set": "illustrative",
+  "business": "ltc",
+  "purpose": "ltc_demo",
+  "description": "Synthetic long-term care in-force, issued 2004-2022: active policies and open claims. Premiums, benefits and claims are illustrative.",
+  "n_model_points": 1000,
+  "by_status": {
+    "active": 964,
+    "claim": 36
+  },
+  "total_annual_premium": 3175414.05
+}
