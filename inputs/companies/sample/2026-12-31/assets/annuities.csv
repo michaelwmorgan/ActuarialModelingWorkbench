@@ -1,0 +1,8 @@
+asset_id,asset_class,sector,rating,par,coupon_rate,maturity_months,amortization_months,lockout_months
+corp_A_2028,bond,,A,20000000,0.05,24.0,,
+corp_BBB_2029,bond,,BBB,20000000,0.0555,36.0,,
+corp_A_2030,bond,,A,20000000,0.052,48.0,,
+corp_BBB_2031,bond,,BBB,20000000,0.059,60.0,,
+corp_A_2033,bond,,A,15000000,0.056,84.0,,
+loan_2031,mortgage_loan,,CM2,15000000,0.0625,60.0,360,36
+cash,cash,,,5000000,,,,

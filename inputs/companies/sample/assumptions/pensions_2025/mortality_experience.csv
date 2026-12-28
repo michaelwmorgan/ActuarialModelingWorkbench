@@ -1,0 +1,7 @@
+gender,annuitant_type,rate
+Female,employee,1.00
+Female,retiree,1.00
+Female,survivor,1.00
+Male,employee,1.00
+Male,retiree,1.00
+Male,survivor,1.00

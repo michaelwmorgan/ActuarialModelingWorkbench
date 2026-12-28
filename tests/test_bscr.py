@@ -31,7 +31,7 @@ from amw.assets import (
 )
 from amw.assets.bscr import BANK, GOVERNMENT, bscr_assets
 from amw.assumptions.bscr import FULLY_PHASED_IN, bscr_factors, interest_rate_shocks, phase_in
-from amw.core import AssumptionType, LapseStress, MarketRates, PolicyExpense, TaxReserveRules, read_valuation_run
+from amw.core import AssumptionType, LapseStress, MarketRates, PolicyExpense, TaxReserveRules
 from amw.projection import CIProduct, LTCProduct, MygaProduct, PrtProduct, WholeLifeProduct
 from amw.projection.engine.terms import DynamicLapse
 from amw.runner import (
@@ -56,6 +56,7 @@ from amw.runner.bscr_liability import (
 )
 
 from run_options import BEFORE_TAX, NO_EXPENSES
+from sample_policies import sample_policies
 
 FACTORS = bscr_factors(2026)
 VALUATION = "2026-12-31"
@@ -162,7 +163,7 @@ def _basis(assumptions, **more):
 
 
 def _points(name, rows=slice(0, 12)):
-    return read_valuation_run(f"examples/{name}/{VALUATION}").model_points.iloc[rows].reset_index(drop=True)
+    return sample_policies(name).iloc[rows].reset_index(drop=True)
 
 
 def _market(rate=0.045):

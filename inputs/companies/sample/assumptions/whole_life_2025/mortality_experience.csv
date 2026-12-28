@@ -1,0 +1,7 @@
+gender,smoker_status,rate
+Female,nonsmoker,1.00
+Female,smoker,1.00
+Female,composite,1.00
+Male,nonsmoker,1.00
+Male,smoker,1.00
+Male,composite,1.00

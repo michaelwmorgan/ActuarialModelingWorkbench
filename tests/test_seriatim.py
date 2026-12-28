@@ -17,7 +17,6 @@ from amw.core import (
     AssumptionType,
     Basis,
     ConstantRateProvider,
-    default_model_points_root,
     read_model_points,
     read_valuation_run,
     write_model_points,
@@ -49,15 +48,6 @@ def seriatim(n, region_split=False):
 # ---------------------------------------------------------------------------
 # Model-point file IO
 # ---------------------------------------------------------------------------
-
-def test_default_model_points_root_is_under_inputs():
-    root = default_model_points_root()
-
-    assert root.name == "model_points"
-    assert root.parent.name == "inputs"                       # inputs/model_points
-    assert (root.parents[1] / "pyproject.toml").exists()      # <repo>/pyproject.toml
-    assert (root.parent / "assumptions").exists()             # inputs/assumptions
-
 
 @pytest.mark.parametrize("suffix", [".csv", ".parquet"])
 def test_read_write_round_trip(tmp_path, suffix):

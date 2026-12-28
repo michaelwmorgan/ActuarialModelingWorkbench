@@ -3,7 +3,7 @@ amw.core.model_point
 ====================
 **A model point: one policy, or a cell of `count` identical ones, and the file they are kept in.**
 
-Inputs : a table with a row for each policy, from a `.csv`, `.parquet` or `.xlsx` file, or a folder under `inputs/model_points/`.
+Inputs : a table with a row for each policy, from a `.csv`, `.parquet` or `.xlsx` file, or a folder with a `manifest.json`.
 Calc   : `ModelPointSchema` is the one place where the columns, what their cells can be and their defaults are set.
          `coerce_model_points` checks that the needed columns are there and that every cell can be right, and fills the others, so
          that everything after it can rely on the layout. It also has the time grid every projection step uses: months in force,
@@ -15,7 +15,7 @@ Every product shares the columns for age, sex, premium, benefit and status, and 
 
 Upstream  : a company's policy file.
 Downstream: `amw.projection` (the policies projected), `amw.assumptions` (what rates are looked up by), `amw.runner.company`.
-Back-trace: `docs/data-dictionary.md` (every column); `docs/formula-map.md` Step 0; `inputs/model_points/README.md`.
+Back-trace: `docs/data-dictionary.md` (every column); `docs/formula-map.md` Step 0.
 """
 
 from __future__ import annotations
@@ -33,7 +33,6 @@ import pandas as pd
 
 from .basis import ValuationMethod
 from .limits import AGE, AMOUNT, MONTHS, RATE, SHARE, WHOLE_AGE, YEARS, YES_OR_NO, Number
-from .paths import inputs_root
 from .table_files import as_words, check_words, is_blank, read_dates, read_numbers, read_table, refuse_rows
 
 
@@ -109,11 +108,7 @@ class ModelPointSchema:
 
 @dataclass
 class ValuationRun:
-    """A model-point snapshot for one valuation date, stored under
-    `inputs/model_points/<valuation_date>/`.
-
-    The run folder carries a manifest plus the model-point table.
-    """
+    """The policies at one valuation date, from a folder with a `manifest.json` and the table."""
 
     root: Path
     valuation_date: Optional[str]
@@ -350,17 +345,9 @@ def _normalize_id_column(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def default_model_points_root() -> Path:
-    """`<repo>/inputs/model_points`: the central model-point input root."""
-    return inputs_root() / "model_points"
-
-
 def _resolve_valuation_run_dir(value: Union[str, Path], root: Optional[Union[str, Path]] = None) -> Path:
     path = Path(value)
-    if path.exists() and path.is_dir():
-        return path
-    base = Path(root) if root is not None else default_model_points_root()
-    return base / str(value)
+    return path if root is None or path.is_dir() else Path(root) / path
 
 
 def _manifest_file(manifest: Dict[str, Any]) -> str:
@@ -377,15 +364,13 @@ def read_valuation_run(
     root: Optional[Union[str, Path]] = None,
     coerce: bool = True,
 ) -> ValuationRun:
-    """Read a centralized valuation-run folder.
+    """Read a folder of policies at one valuation date::
 
-    Expected layout::
-
-        inputs/model_points/<valuation_date>/
+        <folder>/
           manifest.json
           model_points.parquet  # or model_points.csv
 
-    A relative name is looked for below `inputs/model_points/`, unless `root` is given. The manifest may declare
+    With `root`, a relative name is looked for below it. The manifest may declare
     `model_points_file` and `assumption_set`. Its
     `valuation_date`, or the date the folder is named by, is added to the
     model-point table when the table does not already carry a `valuation_date`
@@ -422,10 +407,7 @@ def write_valuation_run(
     manifest: Optional[Dict[str, Any]] = None,
     model_points_file: str = "model_points.parquet",
 ) -> Path:
-    """Write a centralized valuation-run folder and return its directory.
-
-    A relative name goes below `inputs/model_points/`, unless `root` is given.
-    """
+    """Write a folder of policies at one valuation date, below `root` when it is given, and return it."""
     directory = _resolve_valuation_run_dir(value, root)
     directory.mkdir(parents=True, exist_ok=True)
     manifest_out = dict(manifest or {})

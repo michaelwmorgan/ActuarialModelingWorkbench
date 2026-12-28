@@ -3,8 +3,8 @@ amw.runner.company_files
 ========================
 **Reads a company from its folder.**
 
-Inputs : a folder with a `company.json`, by path or by its name under `inputs/companies/`, and the files it names: each
-         block's policies and assets.
+Inputs : a company's folder, by path or by its name under `inputs/companies/`: a folder for each valuation date, with a
+         `company.json` and the files it names (each block's policies and assets), and the assumption sets beside them.
 Calc   : each block's best estimate basis from its assumption set, with the multiples and expenses given; the economic
          scenarios; and the choices of each regime. A setting that does not exist or is not of its kind, and a cell that cannot
          be right, are refused with where they are; a column that looks misspelled gives a warning.
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import re
 import warnings
 from collections import abc
 from contextlib import contextmanager
@@ -49,7 +50,6 @@ from amw.core import (
     PolicyExpense,
     assumption_multiples,
     coerce_model_points,
-    default_model_points_root,
     inputs_root,
     read_model_points,
 )
@@ -81,6 +81,8 @@ _BLOCK_AMOUNTS = ("cover", "prior_year_premium", "prior_year_claims", "opening_i
 _STORED_SCENARIOS = {"set": str, "names": Sequence[str]}
 _SHIFTED_SCENARIOS = {"treasury_month": str, "credit_set": str, "credit_scenario": str, "shifts": Mapping[str, float], "over_months": int,
                       "floor": float}
+#: The name of a valuation's folder: its date.
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 #: The kinds of a single value, in words.
 _IN_WORDS = {bool: "true or false", int: "a whole number", float: "a number", str: "text in quotes", type(None): "null"}
 
@@ -156,13 +158,11 @@ def read_rules(given: Mapping[str, Any]) -> Dict[str, Any]:
 
 def read_block_files(folder: Path, given: Mapping[str, Any]) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """A block's policies and assets as its files have them, with no default filled in. The policies
-    are a file or a folder with a `manifest.json`, beside the `company.json` or under
-    `inputs/model_points/`."""
-    places = [folder / given["model_points"], default_model_points_root() / given["model_points"]]
-    found = [place for place in places if place.exists()]
-    if not found:
-        raise FileNotFoundError(f"no policy file or folder {given['model_points']!r} in {folder} or in {default_model_points_root()}.")
-    return read_model_points(found[0], coerce=False), read_assets(folder / given["assets"], coerce=False)
+    are a file, or a folder with a `manifest.json`."""
+    policies = folder / given["model_points"]
+    if not policies.exists():
+        raise FileNotFoundError(f"no policy file or folder {given['model_points']!r} in {folder}.")
+    return read_model_points(policies, coerce=False), read_assets(folder / given["assets"], coerce=False)
 
 
 def likely_misspelled(given: Iterable[str], readable: Iterable[str]) -> Dict[str, str]:
@@ -176,8 +176,8 @@ def likely_misspelled(given: Iterable[str], readable: Iterable[str]) -> Dict[str
 
 
 def _assumption_set(folder: Path, name: Optional[str]) -> Optional[str]:
-    """A block's assumption set: the folder of that name beside the `company.json` where there is
-    one, or else the set of that name in `inputs/assumptions/`."""
+    """A block's assumption set: the folder of that name, counted from the `company.json`'s (`../assumptions/whole_life_2026`),
+    where there is one, or else the set of that name in `inputs/assumptions/`."""
     own = folder / name if name else None
     return str(own.resolve()) if own is not None and (own / "manifest.json").exists() else name
 
@@ -234,13 +234,23 @@ def _stored_scenarios(set_name: Optional[str], names: Optional[Sequence[str]]) -
     return {name: stored[name] for name in names or stored}
 
 
+def _valuation_folder(folder: Union[str, Path]) -> Path:
+    """The folder with the `company.json`: `folder` itself, or the latest of the valuation dates in it. It is a path, or a name
+    under `inputs/companies/`."""
+    for path in (Path(folder), default_companies_root() / folder):
+        if (path / "company.json").exists():
+            return path
+        dates = sorted(file.parent for file in path.glob("*/company.json") if _DATE.fullmatch(file.parent.name))
+        if dates:
+            return dates[-1]
+    raise FileNotFoundError(f"No company.json in {folder} or in {default_companies_root() / folder}, nor in a folder there that is named "
+                            "by its valuation date, such as 2026-12-31.")
+
+
 def read_settings(folder: Union[str, Path]) -> Tuple[Path, Dict[str, Any]]:
-    """A company's folder and what its `company.json` says. `folder` is a path, or a name under
-    `inputs/companies/`."""
-    path = Path(folder)
-    path = path if (path / "company.json").exists() else default_companies_root() / folder
-    if not (path / "company.json").exists():
-        raise FileNotFoundError(f"No company.json in {folder} or in {default_companies_root()}.")
+    """The folder of a company's valuation and what its `company.json` says. `folder` is the company's, for the latest valuation
+    date in it, or that of one date (`sample/2025-12-31`): a path, or a name under `inputs/companies/`."""
+    path = _valuation_folder(folder)
     with reading("company.json"):
         given = json.loads((path / "company.json").read_text(encoding="utf-8"))
         check_settings(given, _COMPANY_SETTINGS, needed=("blocks", "scenarios"))
@@ -248,7 +258,8 @@ def read_settings(folder: Union[str, Path]) -> Tuple[Path, Dict[str, Any]]:
 
 
 def read_company(folder: Union[str, Path]) -> Company:
-    """A company from its folder: a path, or a name under `inputs/companies/`.
+    """A company from its folder, a path or a name under `inputs/companies/`: at the latest valuation date in it (`sample`), or at
+    the one named (`sample/2025-12-31`). A folder named by a date takes only policies valued on it.
 
     `company.json` names the blocks (product, in-force file, assumption set, asset file, and the
     assets as a multiple of the reserve), the scenarios and the choices of each regime;
@@ -265,7 +276,12 @@ def read_company(folder: Union[str, Path]) -> Company:
             for rating in sorted(set(block.assets["rating"]) - {"cash"}):
                 next(iter(scenarios.values())).spread(0, rating)                 # refuses one that the scenarios have no spread for
     with reading("company.json"):
-        return Company(name=given.get("name", path.name), blocks=blocks, scenarios=scenarios, years=given.get("years", 10), **read_rules(given))
+        dated = path.resolve().name if _DATE.fullmatch(path.resolve().name) else None
+        company = Company(name=given.get("name", path.resolve().parent.name if dated else path.name), blocks=blocks, scenarios=scenarios,
+                          years=given.get("years", 10), **read_rules(given))
+        if dated and company.valuation_date != dated:
+            raise ValueError(f"its folder is for {dated}, and the policies' valuation_date is {company.valuation_date}.")
+        return company
 
 
 __all__ = ["RULES", "check_settings", "default_companies_root", "likely_misspelled", "read_block", "read_block_files", "read_company", "read_options",

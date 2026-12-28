@@ -55,7 +55,7 @@ assumptions ▶ Step 1  monthly rates of death, lapse and claim
 
 ## Step 0 — The timing grid
 
-**Anchors.** [`projection/engine/morbidity.py:55`](../src/amw/projection/engine/morbidity.py#L55), [`core/model_point.py:212`](../src/amw/core/model_point.py#L212) (months in force) and
+**Anchors.** [`projection/engine/morbidity.py:55`](../src/amw/projection/engine/morbidity.py#L55), [`core/model_point.py:207`](../src/amw/core/model_point.py#L207) (months in force) and
 [`projection/engine/morbidity_streams.py:62`](../src/amw/projection/engine/morbidity_streams.py#L62) (months projected)
 
 **What.** Each policy's age, policy year and months since its anniversary in every projection month: where the rate tables are read.
@@ -72,8 +72,8 @@ mortality table by age) coverage is taken to end with the horizon.
 **Inputs.** `issue_age`, `issue_date`, `valuation_date`, `duration_months`, `maturity_age`; `ProjectionEngine(horizon_months=...)`, by
 default the end of the last policy's coverage.
 
-**Code.** `months_in_force` ([`core/model_point.py:218`](../src/amw/core/model_point.py#L218)), which counts with
-`whole_months_between` ([`core/model_point.py:204`](../src/amw/core/model_point.py#L204)), then `duration_grid` ([`core/model_point.py:247`](../src/amw/core/model_point.py#L247));
+**Code.** `months_in_force` ([`core/model_point.py:213`](../src/amw/core/model_point.py#L213)), which counts with
+`whole_months_between` ([`core/model_point.py:199`](../src/amw/core/model_point.py#L199)), then `duration_grid` ([`core/model_point.py:242`](../src/amw/core/model_point.py#L242));
 `_months_to_run_off` ([`projection/engine/morbidity_streams.py:53`](../src/amw/projection/engine/morbidity_streams.py#L53)). Built once for a batch and used by every later step.
 
 **Output.** `attained_age`, `policy_year`, `completed_policy_years`, `months_since_anniversary` and `policy_duration_months`, each (policies
@@ -245,7 +245,7 @@ those who recover after benefits began have used part of their benefit pool (Ste
 **Code.** `_open_claim_arrays` ([`projection/engine/claims.py:121`](../src/amw/projection/engine/claims.py#L121)), with the curves of
 `of_disabled_age` ([`projection/claim_curves.py:76`](../src/amw/projection/claim_curves.py#L76)); `_active_at_start` ([`projection/engine/active.py:61`](../src/amw/projection/engine/active.py#L61));
 `_check_open_claims` ([`projection/engine/claims.py:99`](../src/amw/projection/engine/claims.py#L99)) refuses a claim on a product that pays no continuing benefit, or
-one older than its policy. Before any of this, `policies_in_force` ([`core/model_point.py:188`](../src/amw/core/model_point.py#L188)) leaves out
+one older than its policy. Before any of this, `policies_in_force` ([`core/model_point.py:183`](../src/amw/core/model_point.py#L183)) leaves out
 `lapsed` and `dead` policies with a warning.
 
 **Output.** Part of `benefit` and `inforce_claim`, and of the claim reserve (Step 6a).
@@ -383,7 +383,7 @@ works out its expenses in Step P9.
 
 ### Step 5b — Modal premiums
 
-**Anchors.** [`projection/engine/cashflows.py:56`](../src/amw/projection/engine/cashflows.py#L56), [`core/model_point.py:182`](../src/amw/core/model_point.py#L182) (paid-up policies)
+**Anchors.** [`projection/engine/cashflows.py:56`](../src/amw/projection/engine/cashflows.py#L56), [`core/model_point.py:177`](../src/amw/core/model_point.py#L177) (paid-up policies)
 
 **What.** A policy pays its premium `premium_mode` times a year: 1 (annual), 2, 4 or 12 (monthly, the default).
 
@@ -395,7 +395,7 @@ the net single premium for the benefits left.
 **Inputs.** `premium_mode`, `premium_paying_years`, `status`; Step 0.
 
 **Code.** `_premium_due` ([`projection/engine/cashflows.py:52`](../src/amw/projection/engine/cashflows.py#L52)),
-`_premium_mode` ([`projection/engine/cashflows.py:42`](../src/amw/projection/engine/cashflows.py#L42)), `_paid_up_as_active` ([`core/model_point.py:176`](../src/amw/core/model_point.py#L176)).
+`_premium_mode` ([`projection/engine/cashflows.py:42`](../src/amw/projection/engine/cashflows.py#L42)), `_paid_up_as_active` ([`core/model_point.py:171`](../src/amw/core/model_point.py#L171)).
 
 **Ties back.** `tests/test_whole_life.py`: each mode's premiums fall in its months and add up to the annual premium in a policy year; a
 paid-up policy pays none and holds the net single premium. `tests/test_table_files.py`: so does a paid-up long-term care policy.
@@ -679,7 +679,7 @@ issue year), [`assumptions/soa.py:251`](../src/amw/assumptions/soa.py#L251) (a m
 `"by_issue_year"` entry), [`assumptions/valuation_interest.py:36`](../src/amw/assumptions/valuation_interest.py#L36)
 (the interest rate), [`projection/engine/life.py:338`](../src/amw/projection/engine/life.py#L338)
 (VM-20 from its first issue year), [`projection/engine/life.py:357`](../src/amw/projection/engine/life.py#L357)
-(VM-22 from its own) and [`core/model_point.py:301`](../src/amw/core/model_point.py#L301) (the month of issue).
+(VM-22 from its own) and [`core/model_point.py:296`](../src/amw/core/model_point.py#L296) (the month of issue).
 
 **What.** A policy is valued all its life on the standard of its year of issue: the
 mortality table, the valuation and nonforfeiture interest rates, and whether VM-20 (life) or
@@ -1320,7 +1320,7 @@ with no birth date is three years older than a wife or younger than a husband
 ([Data dictionary](data-dictionary.md#pension-risk-transfer)).
 
 **Code.** `_certificates` ([`projection/engine/payout_census.py:275`](../src/amw/projection/engine/payout_census.py#L275)),
-`whole_months_between` ([`core/model_point.py:204`](../src/amw/core/model_point.py#L204)).
+`whole_months_between` ([`core/model_point.py:199`](../src/amw/core/model_point.py#L199)).
 
 **Output.** `_Certificates`.
 
@@ -3288,7 +3288,7 @@ Its `statutory` is the company's risk-based capital, which has what counts in st
 # A company — Steps C1–C5
 
 `run_company` ([`runner/company.py:381`](../src/amw/runner/company.py#L381)) takes a company, read from a folder of files by
-`read_company` ([`runner/company_files.py:250`](../src/amw/runner/company_files.py#L250)), and runs every
+`read_company` ([`runner/company_files.py:260`](../src/amw/runner/company_files.py#L260)), and runs every
 block of it in one or both regimes. How to use it is in the [guide](guide.md).
 
 ```
@@ -3373,10 +3373,10 @@ charged on twice as much.
 ## Step C4 — Results as tables
 
 **What.** Every statement line, check, diversification figure, what-if and dividend, and the cash flows and assets of Step C5, in a folder of
-tables, `output/companies/<name>/`. It calculates nothing of its own: the dashboard and other programs read them.
+tables, `output/companies/<name>-<valuation date>/`. It calculates nothing of its own: the dashboard and other programs read them.
 
-**Code.** `write_company` ([`runner/company_tables.py:102`](../src/amw/runner/company_tables.py#L102)), `statements_table` ([`runner/company_tables.py:61`](../src/amw/runner/company_tables.py#L61)),
-`diversification_tables` ([`runner/company_tables.py:76`](../src/amw/runner/company_tables.py#L76)), `what_if_table` ([`runner/company_tables.py:87`](../src/amw/runner/company_tables.py#L87)).
+**Code.** `write_company` ([`runner/company_tables.py:104`](../src/amw/runner/company_tables.py#L104)), `statements_table` ([`runner/company_tables.py:63`](../src/amw/runner/company_tables.py#L63)),
+`diversification_tables` ([`runner/company_tables.py:78`](../src/amw/runner/company_tables.py#L78)), `what_if_table` ([`runner/company_tables.py:89`](../src/amw/runner/company_tables.py#L89)).
 
 ---
 

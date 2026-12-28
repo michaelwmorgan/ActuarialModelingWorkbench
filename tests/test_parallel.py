@@ -59,5 +59,5 @@ def test_each_worker_keeps_to_one_thread(monkeypatch):
 
 def test_where_the_files_are():
     assert (repo_root() / "src" / "amw").is_dir() and inputs_root() == repo_root() / "inputs"
-    for folder in ("assumptions", "companies", "economic", "model_points", "tables"):
+    for folder in ("assumptions", "companies", "economic", "tables"):
         assert (inputs_root() / folder).is_dir(), folder

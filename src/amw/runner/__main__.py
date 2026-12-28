@@ -3,12 +3,13 @@ amw.runner.__main__
 ===================
 **Runs a company from its folder: `python -m amw.runner <company>`.**
 
-Inputs : a folder with a `company.json` (`inputs/companies/README.md`), by path or by name.
+Inputs : a company's folder (`inputs/companies/README.md`), by path or by name, or the folder of one of its valuation dates.
 Calc   : Steps C1-C5 with the options below, or only a review of the files.
 Outputs: the main figures on screen, and the tables of `amw.runner.company_tables`.
 
     python -m amw.runner sample --review                   # what the files say, without a run
     python -m amw.runner sample                            # both regimes, statements, diversification
+    python -m amw.runner sample/2025-12-31                 # an earlier valuation date; without one, the latest
     python -m amw.runner sample --regimes us --what-ifs    # US only, with the company's what-ifs
     python -m amw.runner sample --regimes us --years 30 --dividends
 
@@ -53,7 +54,8 @@ def _summary(result: CompanyResult, regime: str, scenario: str) -> str:
 
 def main(arguments: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m amw.runner", description="Run a company from its folder in US and Bermuda terms.")
-    parser.add_argument("company", help="a folder with a company.json, or its name under inputs/companies/")
+    parser.add_argument("company", help="a company's folder or its name under inputs/companies/, for its latest valuation date; or "
+                                                          "one date's, such as sample/2025-12-31")
     parser.add_argument("--review", action="store_true", help="only say what the company's files have in them")
     parser.add_argument("--regimes", nargs="+", choices=BASES, default=list(BASES))
     parser.add_argument("--years", type=int, help="how many years to project (default: what company.json says)")
@@ -61,7 +63,7 @@ def main(arguments: Optional[List[str]] = None) -> None:
     parser.add_argument("--dividends", action="store_true", help="also pay out all capital above the target each December 31")
     parser.add_argument("--what-ifs", action="store_true", help="also run the what-ifs of company.json, or the standard ones")
     parser.add_argument("--workers", type=int, default=-1, help="worker processes (default: one a core)")
-    parser.add_argument("--out", type=Path, help="where to write the tables (default: output/companies/<name>)")
+    parser.add_argument("--out", type=Path, help="where to write the tables (default: output/companies/<name>-<valuation date>)")
     args = parser.parse_args(arguments)
     with warnings.catch_warnings():
         warnings.showwarning = lambda message, *_: print(f"Note: {message}\n")
@@ -73,7 +75,7 @@ def main(arguments: Optional[List[str]] = None) -> None:
             company = company if args.years is None else replace(company, years=args.years)
             changes = read_what_ifs(args.company) if args.what_ifs else []
             check_run([company, *(change.apply(company) for change in changes)], args.regimes, args.dividends, args.bermuda_years)
-            check_output(args.out or default_company_output(company.name))
+            check_output(args.out or default_company_output(company.name, company.valuation_date))
         except (OSError, ValueError) as error:
             raise SystemExit(f"Nothing was run. {error}") from error
         _run(args, company, changes)

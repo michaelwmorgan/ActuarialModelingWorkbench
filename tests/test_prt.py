@@ -43,7 +43,6 @@ from amw.core import (
     MarketRates,
     PolicyExpense,
     ValuationMethod,
-    read_valuation_run,
     whole_months_between,
 )
 from amw.projection import PrtProduct
@@ -52,6 +51,7 @@ from amw.projection.explain import explain_projection
 from amw.runner import project_alm
 
 from run_options import BEFORE_TAX
+from sample_policies import sample_policies
 from small_pension_set import write_small_pension_set
 
 VALUED = pd.Timestamp("2026-12-31")
@@ -113,7 +113,7 @@ def set_basis(kind: str, **changes) -> Basis:
 
 
 def sample_points() -> pd.DataFrame:
-    return read_valuation_run("examples/prt/2026-12-31").model_points
+    return sample_policies("prt")
 
 
 # --- Published values -------------------------------------------------------
@@ -609,11 +609,10 @@ def test_the_shipped_tables_cover_every_adult_age(kind):
 
 
 def test_the_sample_census():
-    run = read_valuation_run("examples/prt/2026-12-31")
-    points = run.model_points
-    assert len(points) == run.manifest["n_model_points"] and points["contract_number"].nunique() == 10
-    assert points["member_status"].value_counts().to_dict() == run.manifest["by_member_status"]
-    assert points["benefit_monthly"].sum() == pytest.approx(run.manifest["total_benefit_monthly"], abs=0.01)
+    points = sample_points()
+    assert len(points) == 1000 and points["contract_number"].nunique() == 10
+    assert points["member_status"].value_counts().to_dict() == {"retired": 675, "deferred": 199, "beneficiary": 116, "certain_only": 10}
+    assert points["benefit_monthly"].sum() == pytest.approx(890_066.50, abs=0.01)
     held = opening_reserve(points, set_basis("statutory"))
     estimate = opening_reserve(points, set_basis("best_estimate"))
     assert (held > 0).all() and 1.05 < held.sum() / estimate.sum() < 1.25

@@ -8,7 +8,7 @@ Calc   : the folder this copy of the package was installed from, and `inputs/` i
 Outputs: paths. Every reader of a file kept with the platform starts from one of them; each also takes a path of your own.
 
 Upstream  : nothing.
-Downstream: the model point, assumption, regulatory table, economic scenario and company readers.
+Downstream: the assumption, regulatory table, economic scenario and company readers.
 Back-trace: `docs/methods.md` (what is in `inputs/`).
 """
 
@@ -23,7 +23,7 @@ def repo_root() -> Path:
 
 
 def inputs_root() -> Path:
-    """`<repo>/inputs`: assumptions, model points, tables, economic scenarios and companies."""
+    """`<repo>/inputs`: assumptions, tables, economic scenarios and companies."""
     return repo_root() / "inputs"
 
 

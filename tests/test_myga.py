@@ -35,7 +35,7 @@ from amw import build_basis
 from amw.assumptions import default_treasury_file, treasury_market, treasury_rate
 from amw.assumptions.required_distributions import required_distribution_age
 from amw.assumptions.tables import default_assumptions_root
-from amw.core import MarketRates, duration_grid, read_valuation_run
+from amw.core import MarketRates, duration_grid
 from amw.projection import MygaProduct, ProjectionEngine
 from amw.projection.engine.guarantee_periods import _guarantee_periods, _surrender_charge_grid
 from amw.projection.engine.life import _guarantee_duration, _valuation_rate
@@ -43,6 +43,7 @@ from amw.projection.engine.policy_values import _withdrawal_share_grid
 from amw.projection.engine.rate_sensitive import _lapse_table_axes, standard_projection_surrender_rate
 from amw.projection.engine.terms import PolicyValueTerms, StandardProjectionLapse
 from amw.projection.statutory import annuity_nonforfeiture_rate, carvm_reserve
+from sample_policies import sample_policies
 
 from small_annuity_set import annuity_policies, write_small_annuity_set
 from test_rate_sensitive import credited_by_month
@@ -339,7 +340,7 @@ def test_vm22_issues_are_refused_unless_carvm_still_applies():
 # --- The sample block --------------------------------------------------------
 
 def test_the_sample_blocks_account_value_rolls_forward():
-    points = read_valuation_run("examples/myga/2026-12-31").model_points
+    points = sample_policies("myga")
     assert len(points) == 1000 and points["model_point_id"].is_unique
     f = _project(points, _basis("best_estimate", treasury_market("2026-11")), months=240)
     by_contract = {c: f.pivot(index="month", columns="model_point_id", values=c).to_numpy() for c in (

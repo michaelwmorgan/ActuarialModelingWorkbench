@@ -1,0 +1,73 @@
+{
+  "_note": "The sample company's annuities, from 2025. Its own: lapse.csv (surrenders by policy years from the end of the surrender charges and guarantee_status), partial_withdrawal.csv (by attained age and tax_qualified) and policy_expense, all three as VM-22's standard projection has them until it has a study. Taken from the shipped set `annuity`, whose note says where they come from: the mortality tables, the valuation interest rates and the IRS Uniform Lifetime Table.",
+  "frequency": "annual",
+  "interest": {
+    "statutory": 0.0475,
+    "best_estimate": 0.05
+  },
+  "interest_by_issue_year": {
+    "statutory": "annuity/interest_by_issue_year.csv"
+  },
+  "valuation_method": {
+    "statutory": "commissioners_annuity_reserve_valuation_method"
+  },
+  "vm22_from_issue_year": {
+    "statutory": 2029
+  },
+  "policy_expense": {
+    "best_estimate": {"per_policy": 75.0, "base_year": 2015, "inflation": 0.025, "share_of_account_value": 0.0007}
+  },
+  "uniform_lifetime": {
+    "statutory": "annuity/uniform_lifetime.csv",
+    "best_estimate": "annuity/uniform_lifetime.csv"
+  },
+  "tables": {
+    "statutory": {
+      "mortality": {
+        "soa": "generational",
+        "by": [
+          "gender"
+        ],
+        "base_year": 2012,
+        "tables": [
+          {
+            "gender": "Male",
+            "id": 2585,
+            "improvement_id": 2583
+          },
+          {
+            "gender": "Female",
+            "id": 2586,
+            "improvement_id": 2584
+          }
+        ],
+        "round_per_thousand": 3
+      },
+      "lapse": "annuity/lapse.csv",
+      "partial_withdrawal": "annuity/partial_withdrawal.csv"
+    },
+    "best_estimate": {
+      "mortality": {
+        "soa": "generational",
+        "by": [
+          "gender"
+        ],
+        "base_year": 2012,
+        "tables": [
+          {
+            "gender": "Male",
+            "id": 2581,
+            "improvement_id": 2583
+          },
+          {
+            "gender": "Female",
+            "id": 2582,
+            "improvement_id": 2584
+          }
+        ]
+      },
+      "lapse": "lapse.csv",
+      "partial_withdrawal": "partial_withdrawal.csv"
+    }
+  }
+}

@@ -3,7 +3,8 @@ amw.assumptions.tables
 ======================
 **Finds an assumption set and reads its tables.**
 
-Inputs : a folder under `inputs/assumptions/` (or any other) with a `manifest.json` and the CSV files it names.
+Inputs : a folder under `inputs/assumptions/`, or in a company's own, with a `manifest.json`; and the CSV files it names, which are
+         in the same folder or in a shipped set's (`life/interest_by_issue_year.csv`).
 Calc   : - `AssumptionSets`: which sets there are, and which one a run uses when none is named;
          - `BaseTableLibrary`: the tables and factors of one set, for each basis it has;
          - what a table is looked up by, for every policy and month: attained age, policy year, issue year and the policy's own
@@ -116,6 +117,13 @@ class BaseTableLibrary:
         return cls(AssumptionSets(root).path(name))
 
     # ------------------------------------------------------------------
+    def file(self, name: str) -> Path:
+        """Where a file that the manifest names is: in the set's own folder, or else below `inputs/assumptions/`. So a
+        company's set, wherever it is, has its own tables beside it and takes the others from a shipped set by name:
+        `"life/interest_by_issue_year.csv"`."""
+        own, shipped = self.dir / name, default_assumptions_root() / name
+        return shipped if shipped.exists() and not own.exists() else own
+
     def load(
         self,
         filename: str,
@@ -128,7 +136,7 @@ class BaseTableLibrary:
         (1.0); a table of rates has none, and refuses a policy it has no rate for."""
         key = (filename, value_col, tuple(axis_cols) if axis_cols is not None else None, fill)
         if key not in self._cache:
-            df = pd.read_csv(self.dir / filename)
+            df = pd.read_csv(self.file(filename))
             axes = axis_cols or [c for c in df.columns if c != value_col]
             self._cache[key] = RateTable.from_dataframe(
                 df, value_col=value_col, axis_cols=axes, name=filename, fill=fill
@@ -223,7 +231,7 @@ class BaseTableLibrary:
             return None
         key = ("interest_by_issue_year", str(name))
         if key not in self._cache:
-            frame = pd.read_csv(self.dir / name)
+            frame = pd.read_csv(self.file(name))
             missing = {"first_issue_year", "last_issue_year", "valuation_rate"} - set(frame.columns)
             if missing:
                 raise ValueError(f"{name}: missing columns {sorted(missing)}.")

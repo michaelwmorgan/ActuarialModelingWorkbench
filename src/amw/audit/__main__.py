@@ -3,13 +3,13 @@ amw.audit.__main__
 ==================
 **`python -m amw.audit <company>` — the Excel workbooks of a company.**
 
-Inputs : a company's folder (`inputs/companies/<name>` or a path) and the options below.
+Inputs : a company's folder, or that of one of its valuation dates (`inputs/companies/<name>` or a path), and the options below.
 Calc   : none of its own. For every block it writes the statutory reserves of a few of its policies, by the workbook for its
          product; for long-term care, the projection of those policies too; and the market values of its bonds under the
          company's scenarios. For the company it runs the regimes asked for and writes the capital and the statements in
          each, and the dividends when asked to. When Excel is installed it has every workbook worked out, a reserve
          workbook for each of its policies and scenarios, and says whether it ties to the engine.
-Outputs: .xlsx files in `output/companies/<name>/excel/`.
+Outputs: .xlsx files in `output/companies/<name>-<valuation date>/excel/`.
 
     python -m amw.audit sample                                       # every workbook but dividends, in both regimes
     python -m amw.audit sample --only whole_life annuity pension     # the reserves of these products
@@ -183,7 +183,8 @@ def _verdict(path: Path, trials: Sequence[Mapping[str, Any]]) -> str:
 
 def main(arguments: Optional[Sequence[str]] = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m amw.audit", description="Write the Excel workbooks that work out a company's results again.")
-    parser.add_argument("company", help="a folder with a company.json, or its name under inputs/companies/")
+    parser.add_argument("company", help="a company's folder or its name under inputs/companies/, for its latest valuation date; or "
+                                                          "one date's, such as sample/2025-12-31")
     parser.add_argument("--only", nargs="+", choices=(*OF_A_BLOCK, *OF_THE_COMPANY), default=list(WITHOUT_ASKING),
                         help="only these kinds of workbook (default: all but dividends, which take many times as long)")
     parser.add_argument("--blocks", nargs="+", help="reserve and bond workbooks for these blocks only")
@@ -203,7 +204,7 @@ def main(arguments: Optional[Sequence[str]] = None) -> None:
     unknown = sorted(set(chosen.blocks or ()) - set(company.blocks))
     if unknown:
         parser.error(f"no block {unknown}: there are {list(company.blocks)}")
-    folder, check = default_company_output(company.name) / "excel", excel_is_installed() and not chosen.no_check
+    folder, check = default_company_output(company.name, company.valuation_date) / "excel", excel_is_installed() and not chosen.no_check
     print(f"{company.name}: workbooks in {folder}")
 
     def write(found: Dict[str, Workbooks]) -> int:

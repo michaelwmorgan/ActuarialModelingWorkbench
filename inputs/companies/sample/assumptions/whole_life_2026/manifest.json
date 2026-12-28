@@ -1,0 +1,160 @@
+{
+  "_note": "The sample company's whole life, from 2026: lapse.csv is lower than in whole_life_2025, after another year of experience, and nothing else has changed. Its own: lapse.csv (illustrative), mortality_experience.csv, which multiplies the best estimate mortality by gender and smoker_status (1.00 until it has a study), and policy_expense. Taken from the shipped set `life`, whose note says where they come from: the mortality tables, and the valuation and nonforfeiture interest rates.",
+  "frequency": "annual",
+  "interest": {
+    "statutory": 0.035,
+    "best_estimate": 0.045
+  },
+  "interest_by_issue_year": {
+    "statutory": "life/interest_by_issue_year.csv"
+  },
+  "valuation_method": {
+    "statutory": "commissioners_reserve_valuation_method"
+  },
+  "vm20_from_issue_year": {
+    "statutory": 2020
+  },
+  "policy_expense": {
+    "best_estimate": {"per_policy": 65.0, "inflation": 0.025, "share_of_premium": 0.02}
+  },
+  "tables": {
+    "statutory": {
+      "mortality": {
+        "soa": "by_issue_year",
+        "name": "CSO by year of issue",
+        "tables": [
+          {
+            "last_issue_year": 2019,
+            "table": {
+              "soa": "select_ultimate",
+              "by": [
+                "gender",
+                "smoker_status"
+              ],
+              "tables": [
+                {
+                  "gender": "Male",
+                  "smoker_status": "nonsmoker",
+                  "id": 1137
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "nonsmoker",
+                  "id": 1140
+                },
+                {
+                  "gender": "Male",
+                  "smoker_status": "smoker",
+                  "id": 1138
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "smoker",
+                  "id": 1141
+                },
+                {
+                  "gender": "Male",
+                  "smoker_status": "composite",
+                  "id": 1136
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "composite",
+                  "id": 1139
+                }
+              ]
+            }
+          },
+          {
+            "first_issue_year": 2020,
+            "table": {
+              "soa": "select_ultimate",
+              "by": [
+                "gender",
+                "smoker_status"
+              ],
+              "tables": [
+                {
+                  "gender": "Male",
+                  "smoker_status": "nonsmoker",
+                  "id": 3291
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "nonsmoker",
+                  "id": 3292
+                },
+                {
+                  "gender": "Male",
+                  "smoker_status": "smoker",
+                  "id": 3293
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "smoker",
+                  "id": 3294
+                },
+                {
+                  "gender": "Male",
+                  "smoker_status": "composite",
+                  "id": 3287
+                },
+                {
+                  "gender": "Female",
+                  "smoker_status": "composite",
+                  "id": 3288
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lapse": "life/lapse.csv"
+    },
+    "best_estimate": {
+      "mortality": {
+        "soa": "select_ultimate",
+        "by": [
+          "gender",
+          "smoker_status"
+        ],
+        "tables": [
+          {
+            "gender": "Male",
+            "smoker_status": "nonsmoker",
+            "id": 3265
+          },
+          {
+            "gender": "Female",
+            "smoker_status": "nonsmoker",
+            "id": 3266
+          },
+          {
+            "gender": "Male",
+            "smoker_status": "smoker",
+            "id": 3267
+          },
+          {
+            "gender": "Female",
+            "smoker_status": "smoker",
+            "id": 3268
+          },
+          {
+            "gender": "Male",
+            "smoker_status": "composite",
+            "id": 3273
+          },
+          {
+            "gender": "Female",
+            "smoker_status": "composite",
+            "id": 3274
+          }
+        ]
+      },
+      "lapse": "lapse.csv",
+      "modifiers": {
+        "mortality": "mortality_experience.csv"
+      }
+    }
+  }
+}

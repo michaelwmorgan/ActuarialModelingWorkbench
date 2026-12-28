@@ -1,8 +1,0 @@
-asset_id,asset_class,sector,rating,par,coupon_rate,maturity_months,amortization_months,lockout_months
-corp_A_2y,bond,,A,20000000,0.05,24.0,,
-corp_BBB_3y,bond,,BBB,20000000,0.0555,36.0,,
-corp_A_4y,bond,,A,20000000,0.052,48.0,,
-corp_BBB_5y,bond,,BBB,20000000,0.059,60.0,,
-corp_A_7y,bond,,A,15000000,0.056,84.0,,
-cml_5y,mortgage_loan,,CM2,15000000,0.0625,60.0,360,36
-cash,cash,,,5000000,,,,

@@ -17,11 +17,12 @@ import pytest
 
 from amw.assets import AssetProjectionEngine, flat_economic_scenario
 from amw.assumptions import build_basis
-from amw.core import MarketRates, read_valuation_run
+from amw.core import MarketRates
 from amw.projection import LTCProduct, MygaProduct, PrtProduct, ProjectionEngine, WholeLifeProduct
 from amw.projection.engine.rbc_items import premium_in_prior_year
 from amw.runner import ImrLimits, IncomeTax, RbcRules, project_alm
 from amw.runner.rbc import liability_exposures
+from sample_policies import sample_policies
 
 VALUED = "2026-12-31"
 FLAT = flat_economic_scenario(rate=0.045, spread=0.012, annual_default_rate=0.001, recovery_rate=0.4, name="flat")
@@ -39,7 +40,7 @@ def care():
 
 
 def sample(name, rows=8):
-    return read_valuation_run(f"examples/{name}/{VALUED}").model_points.iloc[:rows].reset_index(drop=True)
+    return sample_policies(name).iloc[:rows].reset_index(drop=True)
 
 
 BLOCKS = {

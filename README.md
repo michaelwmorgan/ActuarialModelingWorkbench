@@ -60,8 +60,15 @@ result = ProjectionEngine().project(policies, build_basis("best_estimate"))
 print(result.total_by_month(["premium", "benefit", "net_cash_flow", "total_reserve"]).head())
 ```
 
-[`examples/project_a_block.py`](examples/project_a_block.py) goes on from here, and
-[`examples/run_a_company.py`](examples/run_a_company.py) runs the whole company.
+[`examples/project_a_block.py`](examples/project_a_block.py) goes on from here,
+[`examples/run_a_company.py`](examples/run_a_company.py) runs the whole company, and
+[`examples/compare_two_dates.py`](examples/compare_two_dates.py) sets one valuation beside the next.
+
+## Your own data
+
+[`inputs/companies/sample/`](inputs/companies/README.md) has the layout for a company of your own: its assumption sets, and a folder for each
+valuation date with the policies, the assets and a `company.json`. The guide goes through [setting one up](docs/guide.md#your-own-company) and
+[each new valuation](docs/guide.md#each-new-valuation).
 
 ## How it fits together
 
@@ -80,10 +87,10 @@ flowchart LR
 | Folder | Holds |
 |---|---|
 | `src/amw/` | The package. A layer uses only the ones before it: `core`, `assumptions`, `projection` and `assets`, `reporting`, `runner`, `audit` |
-| `inputs/` | The sample company, its policies and assets, assumption sets, economic scenarios and published tables |
+| `inputs/` | The sample company at two valuation dates, assumption sets, economic scenarios and published tables |
 | `workbooks/` | Sample Excel workbooks |
 | `dashboard/` | The dashboard |
-| `examples/`, `tests/` | Two scripts to learn from, and what is proved |
+| `examples/`, `tests/` | Three scripts to learn from, and what is proved |
 
 ## Documentation
 

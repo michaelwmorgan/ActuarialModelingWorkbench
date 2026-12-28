@@ -22,7 +22,7 @@ def files(tmp_path_factory, small_company):
     for name, block in small_company.blocks.items():
         policies = block.model_points.rename(columns={"model_point_id": "policy_number"}).drop(columns="product")
         blocks[name] = {"product": block.product.name, "model_points": f"{name}.csv", "assets": f"{name} assets.csv", "cover": block.cover,
-                        "assumption_set": block.basis.provider.library.dir.name, "opening_imr": block.opening_imr,
+                        "assumption_set": str(block.basis.provider.library.dir), "opening_imr": block.opening_imr,
                         "opening_imr_months": block.opening_imr_months, "opening_acquisition_expense": block.opening_acquisition_expense}
         if name == "pensions":
             blocks[name]["model_points"] = "pensions.xlsx"

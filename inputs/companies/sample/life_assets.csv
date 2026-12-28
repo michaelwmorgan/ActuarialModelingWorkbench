@@ -1,8 +1,0 @@
-asset_id,asset_class,sector,rating,par,coupon_rate,maturity_months,amortization_months,lockout_months
-UST_20y,bond,government,AAA,6000000,0.044,240.0,,
-corp_A_7y,bond,,A,12000000,0.05,84.0,,
-corp_A_15y,bond,,A,18000000,0.054,180.0,,
-corp_BBB_10y,bond,,BBB,14000000,0.0575,120.0,,
-corp_A_30y,bond,,A,14000000,0.055,360.0,,
-cml_10y,mortgage_loan,,CM2,6000000,0.0625,120.0,360,60
-cash,cash,,,2000000,,,,

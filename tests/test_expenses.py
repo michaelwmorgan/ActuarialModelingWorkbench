@@ -16,8 +16,9 @@ import pandas as pd
 import pytest
 
 from amw.assumptions import build_basis
-from amw.core import MarketRates, PolicyExpense, ValuationMethod, read_valuation_run
+from amw.core import MarketRates, PolicyExpense, ValuationMethod
 from amw.projection import CIProduct, LTCProduct, MygaProduct, PrtProduct, ProjectionEngine, WholeLifeProduct
+from sample_policies import sample_policies
 
 MONTHS = 60
 VALUED = "2026-12-31"
@@ -31,7 +32,7 @@ def care_points(**more):
 
 
 def sample(name, rows=12):
-    return read_valuation_run(f"examples/{name}/{VALUED}").model_points.iloc[:rows].reset_index(drop=True)
+    return sample_policies(name).iloc[:rows].reset_index(drop=True)
 
 
 def run(points, basis, product, expense, months=MONTHS):

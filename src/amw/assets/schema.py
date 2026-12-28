@@ -31,7 +31,7 @@ the need for cash. For income tax (Step T4), `tax_exempt` marks a
 municipal bond and `tax_basis` a cost that is not the book value. For risk-based capital (Step R1), `naic_designation` and `issuer`. For
 the Bermuda best estimate (Step S4), `sba_category` and `sba_sellable` say what the authority's rules make of a holding.
 
-Upstream  : a company's asset file (`inputs/companies/sample/` has four).
+Upstream  : a company's asset file (`inputs/companies/sample/<valuation date>/assets/` has four).
 Downstream: `engine.runner`, `opening`, `sba`, `rbc`, `strategy` (a purchase template says what it buys in the same columns).
 Back-trace: `docs/data-dictionary.md` (every column); `docs/methods.md`.
 """

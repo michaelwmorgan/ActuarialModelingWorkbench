@@ -12,18 +12,19 @@ import pandas as pd
 import pytest
 
 from amw.assets import AssetShock
-from amw.core import PolicyExpense
+from amw.core import PolicyExpense, write_valuation_run
 from amw.runner import WhatIf, read_company, read_what_ifs
 from amw.runner.company_files import _BLOCK_SETTINGS, _COMPANY_SETTINGS, RULES, _in_words, default_companies_root
 
-SAMPLE = default_companies_root() / "sample"
+SAMPLE = default_companies_root() / "sample" / "2026-12-31"
 
 
 @pytest.fixture()
 def written(tmp_path):
     """A function that writes the sample company's annuities with one setting changed (`None`: left out), and gives the folder."""
     given = json.loads((SAMPLE / "company.json").read_text())
-    block = {**given["blocks"]["annuities"], "assets": str(SAMPLE / "annuity_assets.csv")}
+    block = given["blocks"]["annuities"]
+    block.update({key: str(SAMPLE / block[key]) for key in ("model_points", "assets", "assumption_set")})
     given = {**given, "blocks": {"annuities": block}}
 
     def write(*path, value):
@@ -147,13 +148,15 @@ def test_a_block_brings_its_own_balances(written):
 
 
 def test_policies_are_read_from_a_file_or_a_folder(written, tmp_path):
-    """The same policies as the sample's folder, a parquet file and a workbook, each beside the `company.json`."""
-    folder = read_company(written("years", value=5)).blocks["annuities"].model_points
-    source = pd.read_csv(SAMPLE.parent.parent / "model_points/examples/myga/2026-12-31/model_points.csv")
-    for name, write in (("annuities.parquet", source.to_parquet), ("annuities.xlsx", source.to_excel)):
-        write(tmp_path / name, index=False)
-        plain = read_company(written(*BLOCK, "model_points", value=name)).blocks["annuities"].model_points
-        pd.testing.assert_frame_equal(plain, folder, check_dtype=False)
+    """The same policies as the sample's CSV file, a parquet file, a workbook and a folder with a manifest, each beside the `company.json`."""
+    expected = read_company(written("years", value=5)).blocks["annuities"].model_points
+    source = pd.read_csv(SAMPLE / "policies" / "annuities.csv")
+    source.to_parquet(tmp_path / "annuities.parquet", index=False)
+    source.to_excel(tmp_path / "annuities.xlsx", index=False)
+    write_valuation_run("in_force", source, root=tmp_path, manifest={"valuation_date": "2026-12-31"})
+    for name in ("annuities.parquet", "annuities.xlsx", "in_force"):
+        found = read_company(written(*BLOCK, "model_points", value=name)).blocks["annuities"].model_points
+        pd.testing.assert_frame_equal(found, expected, check_dtype=False)
     pd.DataFrame().to_csv(tmp_path / "annuities.txt")
     with pytest.raises(ValueError, match="annuities.txt is not a .csv, .parquet or .xlsx file"):
         read_company(written(*BLOCK, "model_points", value="annuities.txt"))

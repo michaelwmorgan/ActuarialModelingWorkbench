@@ -26,25 +26,27 @@ from amw.runner.company_files import default_companies_root, likely_misspelled
 from amw.runner.review import _figures
 
 ROOT = Path(__file__).resolve().parent.parent
+SAMPLE = default_companies_root() / "sample" / "2026-12-31"
 
 
 @pytest.fixture()
 def folder_of(tmp_path):
     """Two blocks of thirty records each, in a folder as a company would send it, and a function that rewrites it."""
-    source = default_companies_root() / "sample"
+    source = SAMPLE
     given = json.loads((source / "company.json").read_text())
-    given["blocks"] = {name: {**given["blocks"][name], "model_points": f"in_force/{name}", "assets": f"{name}.csv"}
+    given["blocks"] = {name: {**given["blocks"][name], "model_points": f"in_force/{name}", "assets": f"{name}.csv",
+                              "assumption_set": str(source / given["blocks"][name]["assumption_set"])}
                        for name in ("annuities", "long-term care")}
 
     def write(policies=lambda name, frame: frame, assets=lambda name, frame: frame, **block):
-        for name, asset_file, product in (("annuities", "annuity_assets.csv", "myga"), ("long-term care", "care_assets.csv", "ltc")):
+        for name, file in (("annuities", "annuities.csv"), ("long-term care", "long_term_care.csv")):
             folder = tmp_path / "in_force" / name
             folder.mkdir(parents=True, exist_ok=True)
-            points = pd.read_csv(ROOT / f"inputs/model_points/examples/{product}/2026-12-31/model_points.csv")
+            points = pd.read_csv(source / "policies" / file)
             points = points.sort_values("issue_date").iloc[::34].reset_index(drop=True)
             policies(name, points).to_csv(folder / "model_points.csv", index=False)
             (folder / "manifest.json").write_text(json.dumps({"valuation_date": "2026-12-31", "model_points_file": "model_points.csv"}))
-            assets(name, pd.read_csv(source / asset_file)).to_csv(tmp_path / f"{name}.csv", index=False)
+            assets(name, pd.read_csv(source / "assets" / file)).to_csv(tmp_path / f"{name}.csv", index=False)
             given["blocks"][name].update(block)
         (tmp_path / "company.json").write_text(json.dumps(given))
         return tmp_path
@@ -109,7 +111,7 @@ def test_market_values_in_the_file_are_used_and_odd_ones_asked_about(folder_of):
         return frame if name != "annuities" else frame.assign(market_value=[0.8 * frame["par"][0], *(0.97 * frame["par"][1:])])
 
     review = review_company(folder_of(assets=marked))
-    assets = marked("annuities", pd.read_csv(default_companies_root() / "sample" / "annuity_assets.csv"))
+    assets = marked("annuities", pd.read_csv(SAMPLE / "assets" / "annuities.csv"))
     figures = review.blocks["annuities"]
     assert figures["at the file's market value"] == str(len(assets)) and review.blocks.loc["at the file's market value", "long-term care"] == "0"
     priced = assets["market_value"].where(assets["asset_class"] != "cash", assets["par"])
@@ -168,7 +170,7 @@ def test_blanks_are_counted_where_they_matter(folder_of):
         return frame.assign(first_call_months=12)
 
     review = review_company(folder_of(policies=with_gaps, assets=with_calls))
-    bonds = int((pd.read_csv(default_companies_root() / "sample" / "annuity_assets.csv")["asset_class"] == "bond").sum())
+    bonds = int((pd.read_csv(SAMPLE / "assets" / "annuities.csv")["asset_class"] == "bond").sum())
     assert _finding(review, "annuities", "policies", "market_rate_at_issue") == ("blank, so taken as", 4, "needed with a market value adjustment")
     assert _finding(review, "annuities", "assets", "call_type") == ("blank, so taken as", bonds - 1, "none")                 # not the loans or cash
     # only the bond with a call

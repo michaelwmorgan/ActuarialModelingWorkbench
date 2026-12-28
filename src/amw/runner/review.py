@@ -97,7 +97,7 @@ def review_company(folder: Union[str, Path]) -> Review:
     for name, block in company.blocks.items():
         policies, assets = read_block_files(path, given["blocks"][name])
         priced = ~is_blank(assets["market_value"]).to_numpy() if "market_value" in assets else np.zeros(len(assets), dtype=bool)
-        figures[name] = _figures(block, company.base_scenario, given["blocks"][name].get("assumption_set") or "the default",
+        figures[name] = _figures(block, company.base_scenario, Path(given["blocks"][name].get("assumption_set") or "the default").name,
                                  left_out=len(policies) - len(block.model_points), priced=int(priced.sum()))
         far = block.assets.loc[priced & (block.assets["spread_adjustment"].abs() > FAR_FROM_RATING).to_numpy(), "asset_id"].astype(str)
         if len(far):

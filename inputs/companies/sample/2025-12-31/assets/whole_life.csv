@@ -1,0 +1,8 @@
+asset_id,asset_class,sector,rating,par,coupon_rate,maturity_months,amortization_months,lockout_months
+corp_A_2026,bond,,A,5000000,0.046,5.0,,
+UST_2046,bond,government,AAA,6000000,0.044,252.0,,
+corp_A_2033,bond,,A,12000000,0.05,96.0,,
+corp_A_2041,bond,,A,18000000,0.054,192.0,,
+corp_BBB_2036,bond,,BBB,10000000,0.0575,132.0,,
+corp_A_2056,bond,,A,14000000,0.055,372.0,,
+cash,cash,,,2000000,,,,

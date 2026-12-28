@@ -1,0 +1,47 @@
+{
+  "name": "Sample life company",
+  "notes": "Synthetic. Four in-force blocks valued at December 31, 2026, each backed by assets of 105% of its statutory reserve. Each bond stands for many names.",
+  "years": 10,
+  "scenarios": {
+    "treasury_month": "2026-11",
+    "credit_set": "illustrative",
+    "credit_scenario": "base",
+    "shifts": {"level": 0.0, "up 3%": 0.03, "down 2%": -0.02},
+    "over_months": 24
+  },
+  "blocks": {
+    "annuities": {
+      "product": "myga",
+      "model_points": "policies/annuities.csv",
+      "assets": "assets/annuities.csv",
+      "assumption_set": "../assumptions/annuities_2025",
+      "cover": 1.05,
+      "notes": "Multi-year guaranteed annuities"
+    },
+    "pensions": {
+      "product": "prt",
+      "model_points": "policies/pensions.csv",
+      "assets": "assets/pensions.csv",
+      "assumption_set": "../assumptions/pensions_2026",
+      "cover": 1.05,
+      "notes": "Pension risk transfer"
+    },
+    "whole life": {
+      "product": "whole_life",
+      "model_points": "policies/whole_life.csv",
+      "assets": "assets/whole_life.csv",
+      "assumption_set": "../assumptions/whole_life_2026",
+      "cover": 1.05
+    },
+    "long-term care": {
+      "product": "ltc",
+      "model_points": "policies/long_term_care.csv",
+      "assets": "assets/long_term_care.csv",
+      "assumption_set": "../assumptions/long_term_care_2025",
+      "cover": 1.05
+    }
+  },
+  "rbc": {"issuers": 500, "target_ratio": 8.0},
+  "bscr": {"issuers": 500},
+  "dividends": {"discount_rates": [0.08, 0.10, 0.12]}
+}

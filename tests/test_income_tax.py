@@ -40,7 +40,6 @@ from amw.core import (
     TaxReserveRules,
     TaxReturn,
     ValuationMethod,
-    read_valuation_run,
 )
 from amw.projection import LTCProduct, MygaProduct, PrtProduct, WholeLifeProduct, acquisition_expense_by_year
 from amw.projection.engine.tax_items import _acquisition_shares, _contract_tax_reserve
@@ -49,6 +48,7 @@ from amw.runner import ImrLimits, IncomeTax, liability_series, project_alm
 from amw.runner.income_tax import _acquisition_expense, first_projected_month
 
 from run_options import BEFORE_TAX, NO_EXPENSES
+from sample_policies import sample_policies
 
 RULES = TaxReserveRules()
 VALUATION = "2026-12-31"
@@ -144,7 +144,7 @@ def _with_tax(basis, rules=RULES):
 
 
 def _sample(name, step):
-    return read_valuation_run(f"examples/{name}/{VALUATION}").model_points.iloc[::step].reset_index(drop=True)
+    return sample_policies(name).iloc[::step].reset_index(drop=True)
 
 
 @pytest.fixture(scope="module")

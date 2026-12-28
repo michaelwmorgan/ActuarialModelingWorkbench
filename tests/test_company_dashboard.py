@@ -49,6 +49,15 @@ def test_the_folders_of_one_company_are_told_apart():
     assert list(cd.blocks("both")) == [COMPANY, *BLOCKS] and cd.dates("both") == ["2026", "2027", "2028", LAST]
 
 
+def test_two_valuation_dates_of_a_company_are_told_apart(company_folders, tmp_path, monkeypatch):
+    for folder, date in (("then", "2025-12-31"), ("now", "2026-12-31")):
+        shutil.copytree(company_folders / "paying", tmp_path / folder)
+        about = json.loads((tmp_path / folder / "about.json").read_text(encoding="utf-8"))
+        (tmp_path / folder / "about.json").write_text(json.dumps({**about, "valuation_date": date}), encoding="utf-8")
+    monkeypatch.setattr(cd, "COMPANIES", tmp_path)
+    assert cd.companies() == {"then": "Sample life company, 2025-12-31", "now": "Sample life company, 2026-12-31"}
+
+
 @pytest.mark.parametrize("regime, ratio, target", [("us", "company_action_ratio", 4.0), ("bermuda", "bscr_ratio", 1.2)])
 def test_capital_and_its_target_are_the_runs(small_company_run, regime, ratio, target):
     held, needed, _ = cd.CAPITAL_LINES[regime]

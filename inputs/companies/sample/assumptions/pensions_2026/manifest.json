@@ -1,0 +1,67 @@
+{
+  "_note": "The sample company's pensions, for the valuation of December 31, 2026. Its own: mortality_experience.csv, which multiplies the best estimate mortality by gender and annuitant_type (1.00 until it has a study), policy_expense, and plan_basis, what its plans convert pensions on: equivalence_interest is illustrative, and segment_rates are the IRS spot segment rates for November 2026 (Notice 2027-1), new every year. The mortality tables are those of the shipped set `group_annuity`, whose note says where they come from.",
+  "frequency": "annual",
+  "interest": {
+    "statutory": 0.05,
+    "best_estimate": 0.05
+  },
+  "valuation_method": {
+    "statutory": "commissioners_reserve_valuation_method"
+  },
+  "vm22_from_issue_year": {
+    "statutory": 2029
+  },
+  "deferred_retirement_age": {
+    "statutory": "greatest"
+  },
+  "policy_expense": {
+    "best_estimate": {"per_policy": 50.0, "base_year": 2015, "inflation": 0.025, "share_of_future_benefits": 0.0007}
+  },
+  "plan_basis": {
+    "equivalence_interest": 0.05,
+    "segment_rates": [0.0517, 0.0603, 0.0681]
+  },
+  "tables": {
+    "statutory": {
+      "mortality": {
+        "soa": "generational",
+        "by": ["gender"],
+        "base_year": 1994,
+        "tables": [
+          {"gender": "Female", "id": 834, "improvement_id": 923},
+          {"gender": "Male", "id": 835, "improvement_id": 924}
+        ]
+      }
+    },
+    "best_estimate": {
+      "mortality": {
+        "soa": "generational",
+        "by": ["gender", "annuitant_type", "collar"],
+        "base_year": 2012,
+        "tables": [
+          {"gender": "Female", "annuitant_type": "employee", "collar": "all", "id": 3531, "extend_with": [3533], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "retiree", "collar": "all", "id": 3533, "extend_with": [3531], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "survivor", "collar": "all", "id": 3535, "extend_with": [3531], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "employee", "collar": "blue", "id": 3547, "extend_with": [3549], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "retiree", "collar": "blue", "id": 3549, "extend_with": [3547], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "survivor", "collar": "blue", "id": 3551, "extend_with": [3547], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "employee", "collar": "white", "id": 3553, "extend_with": [3555], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "retiree", "collar": "white", "id": 3555, "extend_with": [3553], "improvement_id": 3611},
+          {"gender": "Female", "annuitant_type": "survivor", "collar": "white", "id": 3557, "extend_with": [3553], "improvement_id": 3611},
+          {"gender": "Male", "annuitant_type": "employee", "collar": "all", "id": 3532, "extend_with": [3534], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "retiree", "collar": "all", "id": 3534, "extend_with": [3532], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "survivor", "collar": "all", "id": 3536, "extend_with": [3532], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "employee", "collar": "blue", "id": 3548, "extend_with": [3550], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "retiree", "collar": "blue", "id": 3550, "extend_with": [3548], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "survivor", "collar": "blue", "id": 3552, "extend_with": [3548], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "employee", "collar": "white", "id": 3554, "extend_with": [3556], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "retiree", "collar": "white", "id": 3556, "extend_with": [3554], "improvement_id": 3612},
+          {"gender": "Male", "annuitant_type": "survivor", "collar": "white", "id": 3558, "extend_with": [3554], "improvement_id": 3612}
+        ]
+      },
+      "modifiers": {
+        "mortality": "mortality_experience.csv"
+      }
+    }
+  }
+}

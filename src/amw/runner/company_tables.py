@@ -6,7 +6,7 @@ amw.runner.company_tables
 Inputs : a company's results (`run_company`), and with them any what-ifs (`run_what_ifs`).
 Calc   : none of its own: every statement line, diversification figure and what-if is laid out in
          rows, one number to a row where the columns would differ.
-Outputs: a folder of parquet files and an `about.json`, by default `output/companies/<name>/`:
+Outputs: a folder of parquet files and an `about.json`, by default `output/companies/<name>-<valuation date>/`:
 
            about              what was run: blocks, scenarios, regimes, dates
            statements         every line of every statement, by regime, block, scenario and year
@@ -43,9 +43,11 @@ from amw.runner.what_if import WhatIfResults
 _ASKED_FOR = ("what_ifs", "dividends")
 
 
-def default_company_output(name: str) -> Path:
-    """`<repo>/output/companies/<name>`, with the name in lower case and a hyphen for whatever is not a letter or a figure."""
-    return repo_root() / "output" / "companies" / (re.sub(r"[\W_]+", "-", name.lower()).strip("-") or COMPANY)
+def default_company_output(name: str, valuation_date: str) -> Path:
+    """`<repo>/output/companies/<name>-<valuation date>`, with the name in lower case and a hyphen for whatever is not a letter or a
+    figure. One valuation's results never take the place of another's."""
+    company = re.sub(r"[\W_]+", "-", name.lower()).strip("-") or COMPANY
+    return repo_root() / "output" / "companies" / f"{company}-{valuation_date}"
 
 
 def check_output(folder: Union[str, Path]) -> Path:
@@ -103,7 +105,7 @@ def write_company(result: CompanyResult, what_ifs: Optional[WhatIfResults] = Non
                   workers: int = 1) -> Path:
     """Write a company's tables to `folder` (`None`: `default_company_output`), in place of an earlier run's, and give back where. `workers`
     project the blocks again by feature (Step C5)."""
-    folder = check_output(default_company_output(result.company.name) if folder is None else folder)
+    folder = check_output(default_company_output(result.company.name, result.company.valuation_date) if folder is None else folder)
     tables = {"statements": statements_table(result), "checks": reconcile(result), "policies": policies_by_feature(result, workers),
               "assets": assets_by_feature(result),
               **{f"diversification_{name}": table for name, table in diversification_tables(result).items()}}

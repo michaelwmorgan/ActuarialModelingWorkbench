@@ -67,11 +67,10 @@ def test_the_sample_company_is_what_its_file_says():
 
 def _written(folder, **changes):
     """The sample company's file with changes, in a folder of its own."""
-    source = default_companies_root() / "sample"
+    source = default_companies_root() / "sample" / "2026-12-31"
     given = {**json.loads((source / "company.json").read_text()), **changes}
     for block in given["blocks"].values():
-        if "assets" in block:
-            block["assets"] = str(source / block["assets"])
+        block.update({key: str(source / block[key]) for key in ("model_points", "assets", "assumption_set") if key in block})
     (folder / "company.json").write_text(json.dumps(given))
     return folder
 
@@ -365,7 +364,9 @@ def test_results_never_take_the_place_of_other_files(small_company_run, tmp_path
     with pytest.raises(ValueError, match="is a file"):
         check_output(tmp_path / "policies.parquet")
     assert check_output(tmp_path / "new") == tmp_path / "new"
-    assert default_company_output("Acme Life & Annuity (NY)").name == "acme-life-annuity-ny" and default_company_output("&").name == "company"
+    assert default_company_output("Acme Life & Annuity (NY)", "2026-12-31").name == "acme-life-annuity-ny-2026-12-31"
+    assert default_company_output("&", "2026-12-31").name == "company-2026-12-31"
+    assert default_company_output("Société Générale", "2025-12-31").name == "société-générale-2025-12-31"
 
 
 # ---------------------------------------------------------------------------

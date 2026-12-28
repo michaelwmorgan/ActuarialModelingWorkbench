@@ -44,7 +44,7 @@ and `AssetSchema.NUMBERS`:
 | `issue_age` | needed | Age at issue, on the mortality table's age basis. | 0 |
 | `gender` | not known, which a table by sex refuses | `Male` or `Female` (`M` and `F` are read too). | 1 |
 | `count` | 1 | Policies the row stands for. Every result is for all of them. | 2 |
-| `issue_date`, `valuation_date` | from `duration_months` | Month 0 is the valuation date. The two dates give the whole months in force then; the day of the month is not used after that. The year of issue sets the statutory standard. | 0, 1d |
+| `issue_date`, `valuation_date` | from `duration_months` | Month 0 is the valuation date. The two dates give the whole months in force then; the day of the month is not used after that. With none, the policy is taken as issued on the valuation date, and its first premium is still to come. The year of issue sets the statutory standard. | 0, 1d |
 | `duration_months` | 0 | Months in force at the valuation date, when the dates are not given. | 0 |
 | `status` | `active` | `active`; `claim`, on claim at the valuation date; `paid_up`, no premiums left; `lapsed` and `dead` rows are left out with a warning. | 2, 3c, 5b |
 | `annual_premium` | 0 | Gross premium a year, each `count` policy. | 5b |
@@ -78,7 +78,7 @@ these products need `issue_date`, or `valuation_date` with `duration_months`.
 | `face_amount` | 0 | Whole life: the death benefit, and what is paid at the maturity age. | 2b, 6d |
 | `smoker_status` | not known, which a table by smoking refuses | `nonsmoker`, `smoker` or `composite`. | 1b |
 | `single_premium` | 0 | An annuity's premium: received in month 0 by a contract issued on the valuation date, and used to estimate the minimum nonforfeiture amount of one in force. | 2c |
-| `account_value` | 0, for a contract issued on the valuation date only | Account value at the valuation date. | 2c |
+| `account_value` | 0, for a contract issued on the valuation date only | Account value at the valuation date. Leave it blank for a contract issued in the month before: its `single_premium` comes in at month 0. | 2c |
 | `credited_rate` | 0 | Rate credited now, held to the end of the guarantee in force. | 1c |
 | `minimum_credited_rate` | the Model #805 rate | The contract's guaranteed minimum. | 1c, 1f, 6e, 6j |
 | `guarantee_period_years` | 0 | Length of the guarantee, from issue. It also picks the surrender charges and the valuation rate. | 1d, 1e |
@@ -141,9 +141,10 @@ A column such as `region` or `channel` is carried along and can be summed by: `p
 
 ## Assumption inputs
 
-An **assumption set** is a folder under [`inputs/assumptions/`](../inputs/assumptions) with a `manifest.json` and the CSV files it names.
-`build_basis("best_estimate", assumption_set=...)` turns one into a `Basis`: its best estimate tables, with its statutory basis for the
-reserves. How to add or change one is in the [guide](guide.md#your-own-company).
+An **assumption set** is a folder with a `manifest.json` and the CSV files it names. Those that ship are under
+[`inputs/assumptions/`](../inputs/assumptions), and a company's own in its folder. `build_basis("best_estimate", assumption_set=...)` turns a
+shipped one into a `Basis`, and `tables_dir=...` one in any folder: its best estimate tables, with its statutory basis for the reserves. How to
+add or change one is in the [guide](guide.md#your-own-assumptions).
 
 ### The sets
 
@@ -154,13 +155,13 @@ reserves. How to add or change one is in the [guide](guide.md#your-own-company).
 | `annuity` | `myga` | 2012 IAR: 2012 IAM Period (2585, 2586) with Scale G2 (2583, 2584), rounded | 2012 IAM Basic with Scale G2 | lapses, withdrawals and expenses of VM-22's standard projection |
 | `group_annuity` | `prt` | 1994 GAR: 1994 GAM Static (834, 835) with Scale AA (923, 924) | Pri-2012 (3531–3536 all members, 3547–3558 by collar) with Scale MP-2021 (3611, 3612) | expenses of VM-22's standard projection |
 
-The numbers are the SOA's table identities.
+The numbers are the SOA's table identities. The sample company's own sets, in `inputs/companies/sample/assumptions/`, are made from these.
 
 ### `manifest.json`
 
 | Entry | By basis | Holds | Step |
 |---|---|---|---|
-| `tables` | yes | Each assumption's file, or a [published SOA table](#published-tables); under `modifiers`, the factor files that multiply it. | 1 |
+| `tables` | yes | Each assumption's file, in the set's folder or under `inputs/assumptions/` (`life/lapse.csv`), or a [published SOA table](#published-tables); under `modifiers`, the factor files that multiply it. | 1 |
 | `interest` | yes | The discount rate where nothing more particular is given. | 7 |
 | `interest_by_issue_year` | yes | A CSV of maximum valuation and nonforfeiture rates by year of issue: `first_issue_year`, `last_issue_year`, `max_guarantee_years` (blank: no limit), `valuation_rate`, `nonforfeiture_rate`, and `plan_type` for annuities. A policy takes the row with the shortest limit at least its guarantee. | 1d |
 | `policy_expense` | yes | What it costs to look after a policy (`PolicyExpense`): `per_policy` a year, `inflation`, `base_year` (the dollars are of that year), `share_of_premium` (renewal commissions and premium taxes), `share_of_claims`, `share_of_account_value`, `share_of_future_benefits`. | 5, P9 |
@@ -594,10 +595,10 @@ A company's `blocks` has each block inside it (Step D7), and `statutory` its US 
 
 ## Company tables
 
-`python -m amw.runner <company>` writes these to `output/companies/<name>/` (Step C4), one number a row where the columns would differ. The
-dashboard reads them. Each date has the calendar `year` it ends and the `month` of the run: 0 is the valuation date, and with a valuation in
-the middle of a year two dates have the same `year`. Flows are since the date before: the year's, or those of several years in a run that
-left year-ends out (`--bermuda-years`).
+`python -m amw.runner <company>` writes these to `output/companies/<name>-<valuation date>/` (Step C4), one number a row where the columns would
+differ. The dashboard reads them. Each date has the calendar `year` it ends and the `month` of the run: 0 is the valuation date, and with a
+valuation in the middle of a year two dates have the same `year`. Flows are since the date before: the year's, or those of several years in a run
+that left year-ends out (`--bermuda-years`).
 
 | File | Columns |
 |---|---|

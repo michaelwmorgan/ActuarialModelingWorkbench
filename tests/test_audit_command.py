@@ -27,7 +27,7 @@ def company(small_company, tmp_path, monkeypatch):
     given = replace(small_company, blocks={"annuities": small_company.blocks["annuities"], "long-term care": replace(care, model_points=old)},
                     scenarios={"level": small_company.scenarios["level"]})
     monkeypatch.setattr(command, "read_company", lambda name: given)
-    monkeypatch.setattr(command, "default_company_output", lambda name: tmp_path)
+    monkeypatch.setattr(command, "default_company_output", lambda *_: tmp_path)
     return tmp_path / "excel"
 
 
@@ -73,7 +73,7 @@ def test_each_product_has_its_reserve_workbook(tmp_path, monkeypatch, capsys):
     blocks = {name: replace(block, model_points=command.some_policies(block.model_points, 2, block.product.name))
               for name, block in given.blocks.items() if name in ("whole life", "pensions")}
     monkeypatch.setattr(command, "read_company", lambda name: replace(given, blocks=blocks))
-    monkeypatch.setattr(command, "default_company_output", lambda name: tmp_path)
+    monkeypatch.setattr(command, "default_company_output", lambda *_: tmp_path)
     command.main(["sample", "--only", "whole_life", "annuity", "pension", *([] if excel_is_installed() else ["--no-check"])])
     assert _files(tmp_path / "excel") == ["pension_reserve_pensions.xlsx", "whole_life_reserve_whole_life.xlsx"]
     assert not _hard_to_follow(tmp_path / "excel")

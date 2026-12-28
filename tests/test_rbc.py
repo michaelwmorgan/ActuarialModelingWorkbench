@@ -31,7 +31,7 @@ from amw.assets import (
 )
 from amw.assets.rbc import asset_risk
 from amw.assumptions.rbc import rbc_factors
-from amw.core import RBC_COLUMNS, MarketRates, ProjectionResult, TaxReserveRules, read_valuation_run
+from amw.core import RBC_COLUMNS, MarketRates, ProjectionResult, TaxReserveRules
 from amw.projection import CIProduct, LTCProduct, MygaProduct, PrtProduct, WholeLifeProduct
 from amw.projection.engine.rbc_items import rbc_class
 from amw.runner import ImrLimits, IncomeTax, RbcRules, combine_rbc, project_alm
@@ -39,6 +39,7 @@ from amw.runner.admitted_assets import AdmissionRules
 from amw.runner.rbc import _with_capital, liability_exposures, scale_rbc, year_end_months
 
 from run_options import BEFORE_TAX
+from sample_policies import sample_policies
 
 FACTORS = rbc_factors(2026)
 VALUATION = "2026-12-31"
@@ -190,7 +191,7 @@ def test_what_the_asset_step_refuses():
 # ---------------------------------------------------------------------------
 
 def _sample(name, step):
-    return read_valuation_run(f"examples/{name}/{VALUATION}").model_points.iloc[::step].reset_index(drop=True)
+    return sample_policies(name).iloc[::step].reset_index(drop=True)
 
 
 def _exposed(basis, **more):

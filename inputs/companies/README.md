@@ -1,25 +1,53 @@
 # Companies
 
-A company is a folder with a `company.json` and the asset files it names. Run one with
+A company is a folder: its assumption sets, and a folder for each valuation date with a `company.json`, the policies and the assets.
+`sample` is the layout to copy:
+
+```text
+sample/
+  assumptions/                 the company's assumption sets, a folder each, named by what it is for and the year it was set
+    annuities_2025/            used at both dates: nothing has changed
+    long_term_care_2025/       used at both dates
+    pensions_2025/
+    pensions_2026/             the year's IRS rates
+    whole_life_2025/
+    whole_life_2026/           lower lapses
+  2025-12-31/                  a folder a valuation date
+    company.json               the blocks, scenarios, opening balances and choices at that date
+    policies/                  annuities.csv, long_term_care.csv, pensions.csv, whole_life.csv
+    assets/                    the same four
+  2026-12-31/                  the same
+```
+
+- **A date's folder is named `year-month-day`** and takes only policies whose `valuation_date` is that day.
+- **Files are named by block**, the same at every date, so that two dates can be set side by side.
+- **An assumption set is never changed once a valuation has used it.** New assumptions are a new set, and `company.json` says which each date
+  is on. A set has only the tables that are the company's own, and names the shipped ones it takes
+  ([how](../../docs/guide.md#your-own-assumptions)).
+
+[Each new valuation](../../docs/guide.md#each-new-valuation) goes through what to replace at the next date.
+
+Run a company with
 
 ```
 python -m amw.runner sample --review                         # what its files say, without a run
-python -m amw.runner sample                                  # both regimes
+python -m amw.runner sample                                  # both regimes, at the latest valuation date
+python -m amw.runner sample/2025-12-31                       # at another
 python -m amw.runner sample --regimes us --what-ifs          # US only, with what-ifs
 python -m amw.runner sample --regimes us --years 30 --dividends
 ```
 
 and look at it with `python dashboard/app.py` (pages Company and Dividends). `sample` is synthetic: four in-force blocks valued at December
-31, 2026. To model a real company, copy the folder and replace the files. `python -m amw.runner` takes the path of any folder, and what is
-in `inputs/companies/private/` is never committed.
+31, 2025 and 2026. To model a real company, copy the folder to `inputs/companies/private/<name>`, which is never committed, and replace the
+files. `python -m amw.runner` takes the path of any folder, of a company or of one date.
 
 Before anything is run, a mistake that can be recognized stops the command with one sentence that says where it is and what it must be:
 
 - a setting that does not exist, is not of its kind (`"400%"` for a number) or is outside what it can be. **Rates and shares are fractions
   everywhere**: `0.08` is 8%, and `8` is refused;
 - a cell of a policy or asset file that cannot be right ([what a cell can be](../../docs/data-dictionary.md#model-point-inputs));
-- a file, assumption set, scenario or rating that is not there, blocks valued on different dates, or a year whose capital factors are not
-  held.
+- a file, assumption set, scenario or rating that is not there, blocks valued on different dates or on another than their folder's, or a year
+  whose capital factors are not held.
 
 A column of a policy or asset file that nothing reads gives a warning, and `--review` lists those and the ones that were not given.
 
@@ -27,7 +55,7 @@ A column of a policy or asset file that nothing reads gives a warning, and `--re
 
 | Setting | What it is | Without it |
 |---|---|---|
-| `name`, `notes` | The title of the results; anything worth remembering | The folder's name |
+| `name`, `notes` | The title of the results, the same at every date; anything worth remembering | The company's folder's name |
 | `years` | How many years are projected | 10 |
 | `blocks` | The blocks of business by name | Needed |
 | `scenarios` | The economic scenarios, the base first | Needed |
@@ -42,16 +70,16 @@ A column of a policy or asset file that nothing reads gives a warning, and `--re
 ### A block
 
 ```json
-"annuities": {"product": "myga", "model_points": "in_force/2026-12-31", "assumption_set": "annuity",
-              "assets": "annuity_assets.csv", "cover": 1.05}
+"annuities": {"product": "myga", "model_points": "policies/annuities.csv", "assets": "assets/annuities.csv",
+              "assumption_set": "../assumptions/annuities_2025", "cover": 1.05}
 ```
 
 | Setting | What it is | Without it |
 |---|---|---|
 | `product` | `ltc`, `ci`, `whole_life`, `myga` or `prt` | Needed |
-| `model_points` | The policies: a `.csv`, `.parquet` or `.xlsx` file, or a folder with a `manifest.json` ([its README](../model_points/README.md)); relative to this folder, or under `inputs/model_points/` | Needed |
+| `model_points` | The policies: a `.csv`, `.parquet` or `.xlsx` file, or a folder with a `manifest.json` that names one: `{"model_points_file": "in_force.parquet"}`; relative to the `company.json` | Needed |
 | `assets` | The opening assets, one row a holding ([columns](../../docs/data-dictionary.md#asset-inputs)): a file of the same kinds. Holdings open at their `book_value` and `market_value` where the file has them | Needed |
-| `assumption_set` | A set under `inputs/assumptions/`: `illustrative` (long-term care, critical illness), `life`, `annuity`, `group_annuity`, or your own; or the path of a set's folder, relative to this one | `illustrative` |
+| `assumption_set` | One of the company's sets, relative to the `company.json`: `../assumptions/annuities_2025`. Or one that ships, by name: `illustrative` (long-term care, critical illness), `life`, `annuity`, `group_annuity` | `illustrative` |
 | `cover` | The assets are scaled to this multiple of the statutory reserve, for a block whose real assets are not known | The assets as the file has them |
 | `multipliers` | Multiples of best estimate assumptions: `{"mortality": 1.05, "lapse": 0.9}`. The names are those of [what-ifs](#what-ifs) | None |
 | `policy_expense` | What it costs to look after a policy: `per_policy`, `inflation`, `share_of_premium`, `share_of_claims` … (`amw.core.PolicyExpense`) | The assumption set's |
@@ -60,8 +88,7 @@ A column of a policy or asset file that nothing reads gives a warning, and `--re
 | `opening_acquisition_expense` | What the block's tax returns capitalized as acquisition expense in each past year: `{"2024": 1200000, "2025": 900000}` | An estimate from the premiums its policies have paid |
 | `notes` | Anything worth remembering | |
 
-Each block takes its own mortality, lapse and claim tables from its assumption set. A company's own tables go in a new set
-([guide](../../docs/guide.md#your-own-company)).
+Each block takes its own mortality, lapse and claim tables from its assumption set.
 
 ### Scenarios
 

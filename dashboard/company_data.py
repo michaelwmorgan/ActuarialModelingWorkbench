@@ -3,8 +3,8 @@ dashboard.company_data
 ======================
 **What the pages about a company show, as small tables.**
 
-Inputs : a company's folder of results, `output/companies/<name>/` (`amw.runner.write_company`), and what is chosen on a page: the regime,
-         block, economic scenario, date and discount rate.
+Inputs : a company's folder of results, `output/companies/<name>-<valuation date>/` (`amw.runner.write_company`), and what is chosen on
+         a page: the regime, block, economic scenario, date and discount rate.
 Calc   : picks the rows and lays them out. The only figures worked out here are the change that each what-if makes, the parts of a year's
          dividend, and the value of a business at the discount rate chosen, by the function that the run itself uses
          (`amw.runner.distributable_values`, Step D5).
@@ -74,11 +74,16 @@ def read_once(path: Path, how) -> Optional[Any]:
 
 
 def companies(with_table: str = "statements") -> Dict[str, str]:
-    """The folders that have a table, the newest first, each with its company's name (and with the
-    folder's own when the company was run into several)."""
+    """The folders that have a table, the newest first, each with its company's name; with the valuation date as well when there are
+    several of the company, and with the folder's name when there are several of the date."""
     found = sorted(COMPANIES.glob(f"*/{with_table}.parquet"), key=lambda p: p.stat().st_mtime, reverse=True)
     names = {p.parent.name: about(p.parent.name)["name"] for p in found if (p.parent / "about.json").exists()}
-    return {folder: name if list(names.values()).count(name) == 1 else f"{name} ({folder})" for folder, name in names.items()}
+    dated = {folder: f"{name}, {about(folder)['valuation_date']}" for folder, name in names.items()}
+    out = {}
+    for folder in names:
+        alone = [labels[folder] for labels in (names, dated) if list(labels.values()).count(labels[folder]) == 1]
+        out[folder] = alone[0] if alone else f"{names[folder]} ({folder})"
+    return out
 
 
 def about(company: str) -> Dict[str, Any]:
