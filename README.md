@@ -102,8 +102,8 @@ To use it:
 
 To follow a figure or the code:
 
-- [**Visual code map**](docs/visual-code-map.md): a company run in three diagrams, with which file calls which, how the data moves and in what
-  order. A name in a diagram opens its code.
+- [**Visual code map**](docs/visual-code-map.md): a company run in diagrams: which file calls which, how the data moves and in what order.
+  A name in a diagram opens its code.
 - [**Formula map**](docs/formula-map.md): every calculation step with its formula, code and test.
 - [**Data dictionary**](docs/data-dictionary.md): every input and output column.
 - [**Code map**](docs/code-map.md): what each file is for, and which to read for a question.

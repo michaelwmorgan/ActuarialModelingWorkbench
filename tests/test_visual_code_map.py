@@ -1,8 +1,9 @@
 """
 What these tests prove: `docs/visual-code-map.md` opens the code it shows. Each of its links to a line lands on the function or class it is
-for: the one written beside it, or else the one that the box's `click` line names, or the first chart's for the same file. Every box opens
-a file that is there, the same one on GitHub and in VS Code, and a file name written beside a link is the file it opens. Code moves, so
-they fail when a line number is out of date or a function has gone. The arrows of the diagrams are not checked.
+for: the one written beside it, or else the one that the box's `click` line names, or the first chart's for the same file. Every box opens a
+file that is there, the same one on GitHub and in VS Code, and a file name written beside a link is the file it opens. Code moves, so they
+fail when a line number is out of date or a function has gone. Each column of the step-by-step diagrams is a file that is there. The arrows
+of the diagrams are not checked.
 
 After moving code, put the line numbers right with:  python tests/test_visual_code_map.py
 """
@@ -28,6 +29,9 @@ LABEL = re.compile(r"^\s*(\w+)[\[(]+\"[^<\"]*<a href='" + ON_GITHUB + r"([^']+)'
 CLICK = re.compile(r"^\s*click (\w+) \"" + ON_GITHUB + r"([^\"]+)\" \"[^\"]+\" _blank$", re.M)
 #: A file named beside a link to it: [core/basis.py](../src/amw/core/basis.py), or in italics under the name in a box.
 SHOWN = re.compile(r"\[([\w./]+\.py)\]\(\.\./([\w./]+\.py)|data-href='\.\./([\w./]+\.py)[^>]*>[^<]*</a><br/><i>([^<]+)</i>")
+
+#: A column of the step-by-step diagrams, by its file: participant ALM as runner/alm.py, with a class before it if it is one.
+COLUMN = re.compile(r"^\s*participant (\w+) as (?:\w+<br/>)?([\w/]+\.py)$", re.M)
 
 
 class Link(NamedTuple):
@@ -106,7 +110,15 @@ def test_every_box_opens_a_file_that_is_there():
 def test_every_diagram_can_be_drawn():
     """GitHub and VS Code leave a diagram out that is longer than this."""
     diagrams = re.findall(r"^```mermaid\n(.*?)^```", VISUAL_MAP.read_text(encoding="utf-8"), re.M | re.S)
-    assert len(diagrams) == 3 and max(map(len, diagrams)) < 50_000
+    assert diagrams and max(map(len, diagrams)) < 50_000
+
+
+def test_every_column_of_the_steps_is_a_file_that_is_there():
+    text = VISUAL_MAP.read_text(encoding="utf-8")
+    columns = COLUMN.findall(text)
+    assert len(columns) == text.count("    participant ") > 0, "a column is written in a way that this test does not read"
+    assert [path for _, path in columns if not (ROOT / "src/amw" / path).exists()] == []
+    assert len(set(columns)) == len({column for column, _ in columns}), "a column has the same name in every part"
 
 
 def test_file_names_shown_are_the_files_opened():

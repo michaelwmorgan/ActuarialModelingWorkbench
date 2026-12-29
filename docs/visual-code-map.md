@@ -18,8 +18,8 @@ For every file in the package, see the [code map](code-map.md). For the formula 
 3. [A run, step by step](#3-a-run-step-by-step)
 4. [The functions to read, in order](#4-the-functions-to-read-in-order)
 
-The first chart says who calls whom, the second what the data becomes, and the third in what order. The step numbers, 1 to 12, are the same
-in all of them.
+The first chart says who calls whom, the second what the data becomes, and the third, in ten parts, in what order. The step numbers, 1 to 12,
+are the same in all of them.
 
 **A name in a diagram opens its code.** On GitHub, and in Markdown Preview Enhanced, it opens the line on GitHub. In VS Code's own preview
 (`Ctrl+Shift+P`, then `Markdown: Open Preview`) it opens your own copy of the file. Point at a diagram for its zoom buttons. The file names
@@ -422,30 +422,35 @@ The same run in time order, from the command to the tables it leaves, with the s
 call and a dashed one is what comes back. The options that change the path (`--review`, `--regimes`, `--dividends`, `--what-ifs`) are the
 `alt` boxes.
 
+It is in ten parts, each with only the columns it uses, so their names stay in sight. The names are at the top of each part and again at
+the bottom, and keep the same order from left to right throughout.
+
+1. [Read the company](#part-1-read-the-company): steps 1 and 2
+2. [Share out its blocks](#part-2-share-out-its-blocks): step 3
+3. [One block, its liability](#part-3-one-block-its-liability): steps 4 and 5
+4. [One block, its assets](#part-4-one-block-its-assets): steps 6 and 7
+5. [One block, US capital](#part-5-one-block-us-capital): the rest of step 6
+6. [One block, Bermuda](#part-6-one-block-bermuda): steps 8 and 9
+7. [The blocks as one company](#part-7-the-blocks-as-one-company): step 10
+8. [Dividends](#part-8-dividends): step 11
+9. [What-ifs](#part-9-what-ifs): the run again, with something changed
+10. [Statements and tables](#part-10-statements-and-tables): step 12
+
+Parts 3 to 6 are done for every block, spread over the worker processes by `Workers.run()`.
+
+### Part 1: read the company
+
 ```mermaid
-%%{init: {"sequence": {"actorMargin": 12, "width": 120, "boxMargin": 8, "messageMargin": 26, "noteMargin": 8}}}%%
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
 sequenceDiagram
     actor User
-    participant Main as runner.__main__
-    participant Files as company_files
-    participant Co as company
-    participant BT as _BlockTask
-    participant LS as liability_scenarios
-    participant PE as ProjectionEngine
-    participant SBA as sba
-    participant AE as AssetProjectionEngine
-    participant ALM as alm
-    participant DIST as distributable
-    participant RBC as rbc
-    participant BSCR as bscr
-    participant WI as what_if
-    participant ST as statements
-    participant TAB as company_tables
+    participant Main as runner/__main__.py
+    participant Files as runner/company_files.py
+    participant Co as runner/company.py
 
     User->>Main: 1 · main()<br/>folder, options
-
     alt --review
-        Note over Main: review_company() in review.py<br/>says what the files hold.<br/>Nothing below is run.
+        Note over Main: review_company() in review.py<br/>says what the files hold.<br/>Nothing after this is run.
     else a run
         Main->>Files: 2 · read_company()<br/>folder
         loop each block
@@ -456,78 +461,144 @@ sequenceDiagram
         Main->>Co: check_run()<br/>Company, regimes
         Co-->>Main: an error now if it could not finish
     end
+```
+
+### Part 2: share out its blocks
+
+A block that is unchanged since an earlier result, as many are in a what-if, takes its figures from there.
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
+sequenceDiagram
+    participant Main as runner/__main__.py
+    participant Co as runner/company.py
 
     Main->>Co: run_company()<br/>Company, regimes, workers
     Co->>Co: 3 · run_companies()
-
     loop each block
-        alt unchanged since an earlier result
+        alt unchanged
             Co->>Co: _taken_from()
         else to be run
             Note over Co: makes a _BlockTask
         end
     end
+```
 
-    loop each _BlockTask, spread over the worker processes by Workers.run()
-        Co->>BT: 4 · run()<br/>one Block
-        Note over BT,PE: Step C1: the liability, then the assets behind it
-        BT->>LS: project_liability_scenarios()<br/>model points, Basis, scenarios
-        loop each scenario (only the first, when cash flows do not move with interest rates)
-            LS->>LS: market_rates()
-            LS->>PE: 5 · project_segments()<br/>model points, Basis
-            loop each batch of policies
-                alt policy_terms
-                    Note over PE: _project_life_batch()<br/>in life.py
-                else payout_terms
-                    Note over PE: _project_payout_batch()<br/>in payout.py
-                else neither
-                    Note over PE: _project_morbidity_batch()<br/>in morbidity.py
-                end
-            end
-            PE-->>LS: totals by month
-        end
-        LS-->>BT: totals by month, by scenario
+### Part 3: one block, its liability
 
-        BT->>ALM: 6 · project_alm()<br/>totals by month, holdings, scenarios
-        ALM->>ALM: 6a · liability_series()
-        alt a liability for each scenario, or dividends to pay
-            loop each scenario
-                ALM->>AE: 7 · project()<br/>holdings, cash flows
-                AE-->>ALM: AssetResult
-            end
-        else one liability for all scenarios
-            ALM->>AE: 7 · project_scenarios()<br/>holdings, cash flows
-            AE-->>ALM: AssetResult by scenario
-        end
-        Note over AE: _walk_months()<br/>in month_loop.py:<br/>buys with spare cash,<br/>sells when short
-        loop each scenario
-            ALM->>RBC: 6d · block_rbc()<br/>exposures
-            RBC-->>ALM: BlockRbc
-            ALM->>ALM: 6e · _alm_rows()
-        end
-        ALM->>RBC: rbc_result()<br/>BlockRbc by scenario
-        RBC-->>ALM: RbcResult
-        ALM-->>BT: AlmResult
+Only the first scenario is projected when the policies' cash flows do not move with interest rates.
 
-        alt Bermuda is one of the regimes
-            Note over BT,PE: Step C2: the best estimate, then the capital
-            BT->>SBA: 8 · sba_best_estimate()<br/>totals by month, holdings, nine scenarios
-            loop each of the nine scenarios
-                loop until the starting assets are just enough
-                    SBA->>AE: 7 again · project()<br/>holdings at a trial size
-                    AE-->>SBA: AssetResult
-                end
+```mermaid
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
+sequenceDiagram
+    participant Co as runner/company.py
+    participant BT as _BlockTask<br/>runner/company.py
+    participant LS as runner/liability_scenarios.py
+    participant PE as ProjectionEngine<br/>projection/engine/runner.py
+
+    Co->>BT: 4 · run()<br/>one Block
+    Note over BT,PE: Step C1: the liability, then the assets behind it
+    BT->>LS: project_liability_scenarios()<br/>model points, Basis, scenarios
+    loop each scenario, or only the first
+        LS->>LS: market_rates()
+        LS->>PE: 5 · project_segments()<br/>model points, Basis
+        loop each batch of policies
+            alt policy_terms
+                Note over PE: _project_life_batch()<br/>in life.py
+            else payout_terms
+                Note over PE: _project_payout_batch()<br/>in payout.py
+            else neither
+                Note over PE: _project_morbidity_batch()<br/>in morbidity.py
             end
-            SBA-->>BT: SbaBelResult
-            BT->>BSCR: 9 · project_bscr()<br/>AlmResult, SbaBelResult, Block
-            BSCR-->>BT: BscrResult
-            BT-->>Co: _BlockRun with both regimes
-        else US only
-            BT-->>Co: _BlockRun with the AlmResult
         end
+        PE-->>LS: totals by month
     end
+    LS-->>BT: totals by month, by scenario
+```
 
-    Note over Co,LS: Step C3: the blocks as one company
+### Part 4: one block, its assets
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
+sequenceDiagram
+    participant BT as _BlockTask<br/>runner/company.py
+    participant AE as AssetProjectionEngine<br/>assets/engine/runner.py
+    participant ALM as runner/alm.py
+
+    BT->>ALM: 6 · project_alm()<br/>totals by month, holdings, scenarios
+    ALM->>ALM: 6a · liability_series()
+    alt a liability for each scenario, or dividends to pay
+        loop each scenario
+            ALM->>AE: 7 · project()<br/>holdings, cash flows
+            AE-->>ALM: AssetResult
+        end
+    else one liability for all scenarios
+        ALM->>AE: 7 · project_scenarios()<br/>holdings, cash flows
+        AE-->>ALM: AssetResult by scenario
+    end
+    Note over AE: _walk_months()<br/>in month_loop.py:<br/>buys with spare cash,<br/>sells when short
+```
+
+### Part 5: one block, US capital
+
+Still inside `project_alm()`, which began in part 4.
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
+sequenceDiagram
+    participant BT as _BlockTask<br/>runner/company.py
+    participant ALM as runner/alm.py
+    participant RBC as runner/rbc.py
+
+    loop each scenario
+        ALM->>RBC: 6d · block_rbc()<br/>exposures
+        RBC-->>ALM: BlockRbc
+        ALM->>ALM: 6e · _alm_rows()
+    end
+    ALM->>RBC: rbc_result()<br/>BlockRbc by scenario
+    RBC-->>ALM: RbcResult
+    ALM-->>BT: AlmResult
+```
+
+### Part 6: one block, Bermuda
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
+sequenceDiagram
+    participant Co as runner/company.py
+    participant BT as _BlockTask<br/>runner/company.py
+    participant SBA as runner/sba.py
+    participant AE as AssetProjectionEngine<br/>assets/engine/runner.py
+    participant BSCR as runner/bscr.py
+
+    alt Bermuda is one of the regimes
+        Note over BT,BSCR: Step C2: the best estimate, then the capital
+        BT->>SBA: 8 · sba_best_estimate()<br/>totals by month, holdings,<br/>nine scenarios
+        loop each of the nine scenarios
+            loop until the starting assets are just enough
+                SBA->>AE: 7 again · project()<br/>holdings at a trial size
+                AE-->>SBA: AssetResult
+            end
+        end
+        SBA-->>BT: SbaBelResult
+        BT->>BSCR: 9 · project_bscr()<br/>AlmResult, SbaBelResult, Block
+        BSCR-->>BT: BscrResult
+        BT-->>Co: _BlockRun with both regimes
+    else US only
+        BT-->>Co: _BlockRun with the AlmResult
+    end
+```
+
+### Part 7: the blocks as one company
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
+sequenceDiagram
+    participant Co as runner/company.py
+    participant RBC as runner/rbc.py
+    participant BSCR as runner/bscr.py
+
+    Note over Co,BSCR: Step C3: the blocks as one company
     Co->>Co: 10 · _company_result()
     loop each regime
         alt US
@@ -538,6 +609,17 @@ sequenceDiagram
             BSCR-->>Co: BscrResult of the company
         end
     end
+```
+
+### Part 8: dividends
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
+sequenceDiagram
+    participant Main as runner/__main__.py
+    participant Co as runner/company.py
+    participant ALM as runner/alm.py
+    participant DIST as runner/distributable.py
 
     alt --dividends
         Co->>Co: 11 · pay_dividends()
@@ -557,26 +639,47 @@ sequenceDiagram
         Note over Co: surplus builds up
     end
     Co-->>Main: CompanyResult
+```
+
+### Part 9: what-ifs
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
+sequenceDiagram
+    participant Main as runner/__main__.py
+    participant Co as runner/company.py
+    participant WI as runner/what_if.py
 
     alt --what-ifs
         Main->>WI: run_what_ifs()<br/>CompanyResult, WhatIf list
-        WI->>Co: run_companies()<br/>changed Companies, with the CompanyResult to reuse
+        WI->>Co: run_companies()<br/>changed Companies, with the<br/>CompanyResult to reuse
         Co-->>WI: CompanyResult by what-if
         WI-->>Main: WhatIfResults
     else none
         Note over Main: the company as it stands
     end
+```
+
+### Part 10: statements and tables
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 30, "width": 150, "height": 48, "boxMargin": 6, "messageMargin": 16, "noteMargin": 7}}}%%
+sequenceDiagram
+    actor User
+    participant Main as runner/__main__.py
+    participant ST as runner/statements.py
+    participant TAB as runner/company_tables.py
 
     loop each regime
         Main->>ST: financial_statements()<br/>CompanyResult
         ST-->>Main: Statements
-        Note over Main: diversification() in diversification.py<br/>gives what the blocks save each other
+        Note over Main: diversification()<br/>in diversification.py gives<br/>what the blocks<br/>save each other
     end
     Main->>ST: reconcile()<br/>CompanyResult
     ST-->>Main: which checks hold
     Main->>TAB: 12 · write_company()<br/>CompanyResult, WhatIfResults
-    TAB-->>Main: folder of about.json and .parquet tables
-    Main-->>User: main figures, and the folder
+    TAB-->>Main: folder of about.json<br/>and .parquet tables
+    Main-->>User: main figures,<br/>and the folder
 ```
 
 ---
