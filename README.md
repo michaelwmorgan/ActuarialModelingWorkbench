@@ -94,10 +94,25 @@ flowchart LR
 
 ## Documentation
 
+To use it:
+
 - [**Guide**](docs/guide.md): run a company, set up your own, read the dashboard and the workbooks.
 - [**Methods**](docs/methods.md): what is modelled, the conventions, and what is left out.
+- [**Glossary**](docs/glossary.md): the symbols, abbreviations and terms.
+
+To follow a figure or the code:
+
+- [**Visual code map**](docs/visual-code-map.md): a company run in three diagrams, with which file calls which, how the data moves and in what
+  order. A name in a diagram opens its code.
 - [**Formula map**](docs/formula-map.md): every calculation step with its formula, code and test.
 - [**Data dictionary**](docs/data-dictionary.md): every input and output column.
+- [**Code map**](docs/code-map.md): what each file is for, and which to read for a question.
+
+To change it:
+
+- [**Architecture**](docs/architecture.md): the layers, what they hand each other, and why it is built this way.
+- [**Extending**](docs/extending.md): how to add assumptions, a product, a reserve method, an asset class, a year of capital factors or a
+  workbook.
 
 ## Tests
 

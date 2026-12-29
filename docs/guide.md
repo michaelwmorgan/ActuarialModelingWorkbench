@@ -193,6 +193,8 @@ if __name__ == "__main__":                                           # needed on
 |---|---|
 | A column or a statement line | The [data dictionary](data-dictionary.md): what it is, and the step that makes it |
 | A step | The [formula map](formula-map.md): its formula, inputs, code and test |
+| A step of a run, or a file | The [visual code map](visual-code-map.md), which draws a run and what flows into each object; the [code map](code-map.md), which has every file |
+| A term | The [glossary](glossary.md) |
 | A line of code | The comment above it, `# FORMULA-MAP: Step …`; the top of its file says what comes before and after it |
 | A result to check by hand | Its [workbook](#excel-workbooks), or `amw.explain_projection_report` for one long-term care policy month by month |
 

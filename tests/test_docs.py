@@ -1,7 +1,9 @@
 """
 What these tests prove: the guides can be followed. Every link between them leads to a file and a heading that are there, every module, file
 and test they name exists, and every example in them is Python that imports what is there. The data dictionary has every column that goes in
-and every column that comes out.
+and every column that comes out, and the code map every file.
+
+After adding a file, put it in the code map with:  python tests/test_docs.py
 """
 
 from __future__ import annotations
@@ -148,3 +150,43 @@ def test_every_statement_line_is_in_the_dictionary():
     text = (ROOT / "docs" / "data-dictionary.md").read_text(encoding="utf-8")
     labels = {line.label for statements in LINES.values() for lines in statements.values() for line in lines}
     assert sorted(label for label in labels if label not in text) == []
+
+
+CODE_MAP = ROOT / "docs" / "code-map.md"
+#: The folders of the code map in order: the layers from the lowest up, then what is outside the package.
+FOLDERS = [*(f"src/amw/{layer}" for layer in ("core", "assumptions", "projection", "assets", "reporting", "runner", "audit")), "dashboard"]
+BETWEEN = re.compile(r"(<!-- files: begin -->\n).*?(<!-- files: end -->)", re.S)
+
+
+def _purpose(path: Path) -> str:
+    """The bold line of a file's header, without its last full stop."""
+    header = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8")), clean=False) or ""
+    return " ".join(re.search(r"\*\*(.+?)\*\*", header, re.S).group(1).split()).removesuffix(".")
+
+
+def _tables_of_files() -> str:
+    """A table for each folder of code: a line for each file, with its purpose, under the purpose of the folder itself."""
+    parts = []
+    files_by_folder = [(folder, sorted(path for path in folder.glob("*.py") if path.name != "__init__.py"))
+                       for top in FOLDERS for folder in (ROOT / top, *sorted(path for path in (ROOT / top).rglob("*") if path.is_dir()))]
+    for folder, files in files_by_folder:
+        if not files:
+            continue
+        itself = folder / "__init__.py"
+        parts += [f"### `{_name(folder)}/`", "", *([_purpose(itself) + ".", ""] if itself.exists() else []), "| File | |", "|---|---|",
+                  *(f"| [`{path.name}`](../{_name(path)}) | {_purpose(path)} |" for path in files), ""]
+    return "\n".join(parts)
+
+
+def test_the_code_map_has_every_file():
+    in_the_package = {f"src/amw/{path.name}" for path in (ROOT / "src" / "amw").iterdir() if (path / "__init__.py").exists()}
+    assert in_the_package <= set(FOLDERS)
+    text = CODE_MAP.read_text(encoding="utf-8")
+    assert BETWEEN.search(text).group(0) == f"<!-- files: begin -->\n{_tables_of_files()}<!-- files: end -->", (
+        "run `python tests/test_docs.py` to write the tables of files again")
+
+
+if __name__ == "__main__":
+    CODE_MAP.write_text(BETWEEN.sub(lambda found: found.group(1) + _tables_of_files() + found.group(2), CODE_MAP.read_text(encoding="utf-8")),
+                        encoding="utf-8", newline="\n")
+    print("The code map has every file.")
